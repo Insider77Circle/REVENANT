@@ -2,10 +2,13 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/Autumn-27/artex/loopc/bench"
 	"github.com/Autumn-27/artex/loopc/capsule"
@@ -109,6 +112,8 @@ func registryCmd(args []string) {
 			fail(err)
 		}
 		fmt.Println("registry ok")
+	case "import":
+		registryImport(args[1:])
 	default:
 		fail(fmt.Errorf("unknown registry subcommand %q", args[0]))
 	}
@@ -204,4 +209,99 @@ func load(path string, into any) {
 	if err := json.Unmarshal(data, into); err != nil {
 		fail(fmt.Errorf("%s: %w", path, err))
 	}
+}
+
+// registryImport maps the Phase 1 techniques export onto capsules.
+// confidence high=0.9, medium=0.6, low=0.3; evidence carries fidelity,
+// learned date, original id and category so provenance survives the move.
+type techniqueRecord struct {
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Category   string `json:"category"`
+	SourceRepo string `json:"source_repo"`
+	SourceURL  string `json:"source_url"`
+	Learned    string `json:"learned"`
+	Behavior   string `json:"behavior"`
+	Evidence   string `json:"evidence"`
+	Confidence string `json:"confidence"`
+	Fidelity   string `json:"fidelity"`
+	Status     string `json:"status"`
+}
+
+func mapConfidence(value string) float64 {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "high":
+		return 0.9
+	case "medium":
+		return 0.6
+	case "low":
+		return 0.3
+	}
+	return 0.3
+}
+
+func registryImport(args []string) {
+	set := flag.NewFlagSet("registry import", flag.ExitOnError)
+	in := set.String("in", "", "techniques JSONL export")
+	path := set.String("registry", "registry.jsonl", "registry path")
+	_ = set.Parse(args)
+	if strings.TrimSpace(*in) == "" {
+		fail(errors.New("--in is required"))
+	}
+	file, err := os.Open(*in)
+	if err != nil {
+		fail(err)
+	}
+	defer file.Close()
+	registry, err := capsule.Open(*path)
+	if err != nil {
+		fail(err)
+	}
+
+	added, duplicates, failed := 0, 0, 0
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 0, 64*1024), 4*1024*1024)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" {
+			continue
+		}
+		var record techniqueRecord
+		if err := json.Unmarshal([]byte(line), &record); err != nil {
+			failed++
+			fmt.Fprintf(os.Stderr, "skip record: %v\n", err)
+			continue
+		}
+		evidence := []string{
+			record.Evidence,
+			"fidelity: " + record.Fidelity,
+			"learned: " + record.Learned,
+			"source-id: " + record.ID,
+			"category: " + record.Category,
+		}
+		source := capsule.Source{Repo: record.SourceRepo, URL: record.SourceURL, ObservedAt: record.Learned}
+		c, err := capsule.New("technique", record.Name, record.Behavior, source, mapConfidence(record.Confidence), evidence)
+		if err != nil {
+			failed++
+			fmt.Fprintf(os.Stderr, "skip record %s: %v\n", record.ID, err)
+			continue
+		}
+		if _, err := registry.Append(c); err != nil {
+			if errors.Is(err, capsule.ErrDuplicate) {
+				duplicates++
+				continue
+			}
+			failed++
+			fmt.Fprintf(os.Stderr, "skip record %s: %v\n", record.ID, err)
+			continue
+		}
+		added++
+	}
+	if err := scanner.Err(); err != nil {
+		fail(err)
+	}
+	printJSON(map[string]any{
+		"input": *in, "registry": *path, "added": added,
+		"duplicates": duplicates, "failed": failed,
+	})
 }

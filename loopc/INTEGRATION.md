@@ -82,3 +82,10 @@ go build ./...                       # whole repo, including server
  go test ./loopc/... -count=1        # 30 unit tests
 go test ./server/ -run TestLoopC     # 7 HTTP handler tests
 ```
+## Registry of record
+
+The capsule store at `ARTEX_LOOPC_DIR/registry.jsonl` is the registry of record.
+The Phase 1 export (`techniques.jsonl`, 96 records) was imported once with
+`revenant registry import` and is archived beside the live store
+(`/home/kali/ARTEX/loopc-data/techniques.jsonl`); it is not written to again.
+Re-running the import is idempotent: 0 added, 96 duplicates.

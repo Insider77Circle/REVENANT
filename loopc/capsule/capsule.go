@@ -31,6 +31,7 @@ var (
 
 type Source struct {
 	Repo       string `json:"repo"`
+	URL        string `json:"url,omitempty"`
 	Commit     string `json:"commit"`
 	Path       string `json:"path,omitempty"`
 	ObservedAt string `json:"observed_at,omitempty"`
