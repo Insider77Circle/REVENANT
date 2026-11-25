@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -109,7 +110,10 @@ func New(kind, title, behavior string, src Source, confidence float64, evidence 
 	return c, nil
 }
 
-type Registry struct{ path string }
+type Registry struct {
+	mu   sync.Mutex
+	path string
+}
 
 func Open(path string) (*Registry, error) {
 	if strings.TrimSpace(path) == "" {
@@ -130,6 +134,13 @@ func Open(path string) (*Registry, error) {
 func (r *Registry) Path() string { return r.path }
 
 func (r *Registry) Records() ([]Capsule, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.recordsLocked()
+}
+
+// recordsLocked assumes the caller holds r.mu.
+func (r *Registry) recordsLocked() ([]Capsule, error) {
 	data, err := os.ReadFile(r.path)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -152,7 +163,9 @@ func (r *Registry) Records() ([]Capsule, error) {
 }
 
 func (r *Registry) Append(c Capsule) (Capsule, error) {
-	records, err := r.Records()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	records, err := r.recordsLocked()
 	if err != nil {
 		return Capsule{}, err
 	}
@@ -194,7 +207,9 @@ func (r *Registry) Append(c Capsule) (Capsule, error) {
 }
 
 func (r *Registry) Find(id string) (Capsule, bool, error) {
-	records, err := r.Records()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	records, err := r.recordsLocked()
 	if err != nil {
 		return Capsule{}, false, err
 	}
@@ -208,7 +223,9 @@ func (r *Registry) Find(id string) (Capsule, bool, error) {
 
 // Verify walks the chain and rejects tampered or reordered records.
 func (r *Registry) Verify() error {
-	records, err := r.Records()
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	records, err := r.recordsLocked()
 	if err != nil {
 		return err
 	}

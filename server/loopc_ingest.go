@@ -7,6 +7,7 @@ package server
 import (
 	"context"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -151,6 +152,7 @@ func runIngestJob(id string, source ingest.Source, dataDir string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 
+	log.Printf("loopc: ingest job %s started source=%s", id, source.ID())
 	result, err := source.Fetch(ctx, ingest.DefaultLimits())
 	if err != nil {
 		failJob(id, err)
@@ -172,6 +174,7 @@ func runIngestJob(id string, source ingest.Source, dataDir string) {
 		return
 	}
 
+	log.Printf("loopc: ingest job %s done files=%d units=%d added=%d duplicates=%d", id, len(result.Artifacts), len(units), added, duplicates)
 	loopcJobs.update(id, func(job *loopcJob) {
 		job.Status = "done"
 		job.FinishedAt = time.Now().UTC().Format(time.RFC3339)
@@ -188,6 +191,7 @@ func runIngestJob(id string, source ingest.Source, dataDir string) {
 }
 
 func failJob(id string, err error) {
+	log.Printf("loopc: ingest job %s failed: %v", id, err)
 	loopcJobs.update(id, func(job *loopcJob) {
 		job.Status = "failed"
 		job.Error = err.Error()

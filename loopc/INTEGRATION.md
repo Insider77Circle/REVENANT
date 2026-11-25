@@ -89,3 +89,18 @@ The Phase 1 export (`techniques.jsonl`, 96 records) was imported once with
 `revenant registry import` and is archived beside the live store
 (`/home/kali/ARTEX/loopc-data/techniques.jsonl`); it is not written to again.
 Re-running the import is idempotent: 0 added, 96 duplicates.
+
+
+## Startup verification
+
+On first use the runtime recomputes both hash chains (registry and receipts) and logs
+the result. `/api/loopc/status` reports `chain_ok` and `chain_error`. If either chain
+is broken, `/api/loopc/review` refuses with 409 and writes no receipt; nothing is
+auto-repaired. Capsule appends and reviews are serialized by a per-store mutex, so
+read-tail + append is one critical section.
+
+
+## Regression gate
+
+`loopc/check.sh` runs the build, vet, the Loop C suite and the server Loop C tests.
+Baseline after Workstream A/B3 (2026-11-25): **48 loopc tests, 13 server Loop C tests**.

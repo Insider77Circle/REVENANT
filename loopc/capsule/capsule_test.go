@@ -1,9 +1,11 @@
 package capsule
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -116,5 +118,45 @@ func TestNewValidatesInput(t *testing.T) {
 	}
 	if _, err := New("technique", "t", "b", Source{}, 1.5, nil); err == nil {
 		t.Fatal("expected confidence range error")
+	}
+}
+
+func TestConcurrentAppendKeepsChainValid(t *testing.T) {
+	r := tempRegistry(t)
+	const n = 32
+	capsules := make([]Capsule, n)
+	for i := 0; i < n; i++ {
+		c, err := New("technique", fmt.Sprintf("concurrent-%d", i), "does a thing",
+			Source{Repo: "example/fork", Commit: "abc123"}, 0.5, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		capsules[i] = c
+	}
+	var wg sync.WaitGroup
+	errorsCh := make(chan error, n)
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(c Capsule) {
+			defer wg.Done()
+			if _, err := r.Append(c); err != nil {
+				errorsCh <- err
+			}
+		}(capsules[i])
+	}
+	wg.Wait()
+	close(errorsCh)
+	for err := range errorsCh {
+		t.Fatalf("append: %v", err)
+	}
+	records, err := r.Records()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(records) != n {
+		t.Fatalf("records = %d, want %d", len(records), n)
+	}
+	if err := r.Verify(); err != nil {
+		t.Fatalf("verify: %v", err)
 	}
 }

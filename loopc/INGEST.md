@@ -110,6 +110,6 @@ oversize archive refused, filename and token fixtures for path confinement.
 | Phase | Adds |
 |---|---|
 | 2 | GitHub tarball fetch at a pinned commit, license capture, zip-slip defenses |
-| 3 | `build` package: SKILL.md drafts in `skills/_staged/` with clean-room checks |
+| 3 | `build` package: SKILL.md drafts in `<ARTEX_LOOPC_DIR>/staged/<slug>/` with clean-room checks (never `skills/`, which the loader would pick up) |
 | 4 | LLM extractor with strict JSON schema and fallback to structural |
 | 5 | Promotion through the governor, with benchmark evidence |

@@ -7,6 +7,7 @@ package server
 
 import (
 	"errors"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -23,6 +24,8 @@ import (
 
 type loopcRuntime struct {
 	enabled   bool
+	chainOK   bool
+	chainErr  string
 	dataDir   string
 	scoutRoot string
 	maxEdits  int
@@ -61,7 +64,7 @@ func getLoopC() (*loopcRuntime, error) {
 	loopcOnce.Do(func() {
 		dir := strings.TrimSpace(os.Getenv("ARTEX_LOOPC_DIR"))
 		if dir == "" {
-			dir = filepath.Join(config.BaseDir(), "loopc")
+			dir = filepath.Join(config.BaseDir(), "data", "loopc")
 		}
 		registry, err := capsule.Open(filepath.Join(dir, "registry.jsonl"))
 		if err != nil {
@@ -78,8 +81,27 @@ func getLoopC() (*loopcRuntime, error) {
 			loopcInitErr = err
 			return
 		}
+		chainOK, chainErr := true, ""
+		if err := registry.Verify(); err != nil {
+			chainOK = false
+			chainErr = "registry: " + err.Error()
+			log.Printf("loopc: registry chain verification FAILED: %v", err)
+		}
+		if err := gate.VerifyLedger(); err != nil {
+			chainOK = false
+			if chainErr != "" {
+				chainErr += "; "
+			}
+			chainErr += "receipts: " + err.Error()
+			log.Printf("loopc: receipt chain verification FAILED: %v", err)
+		}
+		if chainOK {
+			log.Printf("loopc: chain verification ok (enabled=%v)", cfg.Enabled)
+		}
 		loopcRT = &loopcRuntime{
 			enabled:   cfg.Enabled,
+			chainOK:   chainOK,
+			chainErr:  chainErr,
 			dataDir:   dir,
 			scoutRoot: strings.TrimSpace(os.Getenv("ARTEX_LOOPC_SCOUT_ROOT")),
 			maxEdits:  cfg.MaxEditsPerRound,
@@ -129,6 +151,9 @@ func (s *Server) loopcStatus(w http.ResponseWriter, r *http.Request) {
 		"budget":           rt.gate.Config.AnnealedBudget(),
 		"round":            rt.round,
 		"scout_root":       rt.scoutRoot,
+		"chain_ok":         rt.chainOK,
+		"chain_error":      rt.chainErr,
+		"owner_required":   rt.enabled && strings.TrimSpace(os.Getenv("ARTEX_LOOPC_OWNER")) == "",
 	})
 }
 
@@ -168,6 +193,10 @@ func (s *Server) loopcAddCapsule(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, err.Error())
 		return
 	}
+	if !rt.chainOK {
+		writeErr(w, 409, "registry chain is broken; refusing to append: "+rt.chainErr)
+		return
+	}
 	c, err := capsule.New(req.Kind, req.Title, req.Behavior,
 		capsule.Source{Repo: req.Repo, Commit: req.Commit}, req.Confidence, req.Evidence)
 	if err != nil {
@@ -179,6 +208,7 @@ func (s *Server) loopcAddCapsule(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 409, err.Error())
 		return
 	}
+	log.Printf("loopc: capsule appended id=%s title=%q", stored.ID, stored.Title)
 	writeJSON(w, 201, stored)
 }
 
@@ -214,6 +244,14 @@ func (s *Server) loopcReview(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, err.Error())
 		return
 	}
+	if rt.enabled && strings.TrimSpace(os.Getenv("ARTEX_LOOPC_OWNER")) == "" {
+		writeErr(w, 403, "ARTEX_LOOPC_OWNER is required when the loop is enabled")
+		return
+	}
+	if !rt.chainOK {
+		writeErr(w, 409, "chain verification failed; refusing review: "+rt.chainErr)
+		return
+	}
 	if req.Approval == nil || strings.TrimSpace(req.Approval.Owner) == "" {
 		writeErr(w, 400, "owner approval required")
 		return
@@ -227,6 +265,7 @@ func (s *Server) loopcReview(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 500, err.Error())
 		return
 	}
+	log.Printf("loopc: review proposal=%s decision=%s reasons=%v", receipt.ProposalID, receipt.Decision, receipt.Reasons)
 	writeJSON(w, 200, receipt)
 }
 

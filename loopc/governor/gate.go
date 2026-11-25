@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/Autumn-27/artex/loopc/bench"
@@ -122,6 +123,7 @@ func (r Receipt) HashOK() bool {
 }
 
 type Gate struct {
+	mu         sync.Mutex
 	Config     Config
 	LedgerPath string
 	edits      int
@@ -146,13 +148,23 @@ func New(cfg Config, ledgerPath string) (*Gate, error) {
 	return &Gate{Config: cfg, LedgerPath: ledgerPath}, nil
 }
 
-func (g *Gate) EditsThisRound() int { return g.edits }
+func (g *Gate) EditsThisRound() int {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.edits
+}
 
-func (g *Gate) NewRound() { g.edits = 0 }
+func (g *Gate) NewRound() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.edits = 0
+}
 
 // Review applies every RSI.md invariant and records the outcome.
 // A rejection is a normal outcome; an error means the gate could not decide.
 func (g *Gate) Review(p Proposal, evidence *bench.Result, approval *Approval) (Receipt, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
 	reasons := make([]string, 0, 8)
 
 	if !g.Config.Enabled {
@@ -215,7 +227,7 @@ func (g *Gate) Review(p Proposal, evidence *bench.Result, approval *Approval) (R
 		receipt.Decision = DecisionRejected
 	}
 
-	history, err := g.History()
+	history, err := g.historyLocked()
 	if err != nil {
 		return Receipt{}, err
 	}
@@ -259,6 +271,13 @@ func (g *Gate) appendReceipt(r Receipt) error {
 }
 
 func (g *Gate) History() ([]Receipt, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.historyLocked()
+}
+
+// historyLocked assumes the caller holds g.mu.
+func (g *Gate) historyLocked() ([]Receipt, error) {
 	if g.LedgerPath == "" {
 		return nil, nil
 	}
@@ -284,7 +303,9 @@ func (g *Gate) History() ([]Receipt, error) {
 }
 
 func (g *Gate) VerifyLedger() error {
-	history, err := g.History()
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	history, err := g.historyLocked()
 	if err != nil {
 		return err
 	}

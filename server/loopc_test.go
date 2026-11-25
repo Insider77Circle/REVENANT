@@ -65,7 +65,7 @@ func TestLoopCAddCapsuleAndDuplicate(t *testing.T) {
 }
 
 func TestLoopCReviewRefusesSelfApproval(t *testing.T) {
-	s := newLoopCTestServer(t, map[string]string{"ARTEX_LOOPC": "on"})
+	s := newLoopCTestServer(t, map[string]string{"ARTEX_LOOPC": "on", "ARTEX_LOOPC_OWNER": "agent:scout"})
 	body := `{"proposal":{"id":"p1","capsule_id":"c1","capsule_hash":"h","surface":"skill_markdown","module":"skill","proposer":"agent:scout"},"bench":{"task_set_id":"h1","held_out":true,"passed":true,"aggregate_delta":1},"approval":{"owner":"agent:scout"}}`
 	rec := httptest.NewRecorder()
 	s.loopcReview(rec, httptest.NewRequest("POST", "/api/loopc/review", strings.NewReader(body)))
@@ -136,5 +136,55 @@ func TestLoopCVerifyPasses(t *testing.T) {
 	s.loopcVerify(rec, httptest.NewRequest("GET", "/api/loopc/verify", nil))
 	if rec.Code != 200 {
 		t.Fatalf("code %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestLoopCReviewRequiresOwner(t *testing.T) {
+	s := newLoopCTestServer(t, map[string]string{"ARTEX_LOOPC": "on"})
+	body := `{"proposal":{"id":"p1"},"bench":{"task_set_id":"h1","held_out":true,"passed":true,"aggregate_delta":1},"approval":{"owner":"owner:test"}}`
+	rec := httptest.NewRecorder()
+	s.loopcReview(rec, httptest.NewRequest("POST", "/api/loopc/review", strings.NewReader(body)))
+	if rec.Code != 403 {
+		t.Fatalf("code %d, want 403: %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "ARTEX_LOOPC_OWNER") {
+		t.Fatalf("body = %s", rec.Body.String())
+	}
+}
+
+func TestLoopCBrokenChainBlocksReview(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("ARTEX_LOOPC_DIR", dir)
+	t.Setenv("ARTEX_LOOPC", "on")
+	t.Setenv("ARTEX_LOOPC_OWNER", "owner:test")
+	loopcOnce = sync.Once{}
+	loopcRT = nil
+	loopcInitErr = nil
+	t.Cleanup(func() {
+		loopcOnce = sync.Once{}
+		loopcRT = nil
+		loopcInitErr = nil
+	})
+	corrupt := `{"id":"x","hash":"deadbeef"}` + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "registry.jsonl"), []byte(corrupt), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{}
+
+	rec := httptest.NewRecorder()
+	s.loopcStatus(rec, httptest.NewRequest("GET", "/api/loopc/status", nil))
+	var payload map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload["chain_ok"] != false {
+		t.Fatalf("chain_ok = %v, want false", payload["chain_ok"])
+	}
+
+	body := `{"proposal":{"id":"p1"},"bench":{"task_set_id":"h1","held_out":true,"passed":true,"aggregate_delta":1},"approval":{"owner":"owner:test"}}`
+	rec = httptest.NewRecorder()
+	s.loopcReview(rec, httptest.NewRequest("POST", "/api/loopc/review", strings.NewReader(body)))
+	if rec.Code != 409 {
+		t.Fatalf("review code %d, want 409: %s", rec.Code, rec.Body.String())
 	}
 }

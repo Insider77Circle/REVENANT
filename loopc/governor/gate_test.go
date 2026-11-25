@@ -1,9 +1,11 @@
 package governor
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/Autumn-27/artex/loopc/bench"
@@ -179,5 +181,49 @@ func TestBudgetAnneals(t *testing.T) {
 		if got != tc.want {
 			t.Fatalf("max=%d round=%d: got %d want %d", tc.max, tc.round, got, tc.want)
 		}
+	}
+}
+
+func TestConcurrentReviewsKeepLedgerValid(t *testing.T) {
+	g, err := New(Config{Enabled: true, MaxEditsPerRound: 100}, filepath.Join(t.TempDir(), "receipts.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const n = 32
+	var wg sync.WaitGroup
+	errorsCh := make(chan error, n)
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			p := goodProposal()
+			p.ID = fmt.Sprintf("p-%d", i)
+			receipt, err := g.Review(p, goodEvidence(), owner())
+			if err != nil {
+				errorsCh <- err
+				return
+			}
+			if receipt.Decision != DecisionAdopted {
+				errorsCh <- fmt.Errorf("decision %s for %s: %v", receipt.Decision, p.ID, receipt.Reasons)
+			}
+		}(i)
+	}
+	wg.Wait()
+	close(errorsCh)
+	for err := range errorsCh {
+		t.Fatal(err)
+	}
+	history, err := g.History()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(history) != n {
+		t.Fatalf("receipts = %d, want %d", len(history), n)
+	}
+	if err := g.VerifyLedger(); err != nil {
+		t.Fatalf("ledger: %v", err)
+	}
+	if g.EditsThisRound() != n {
+		t.Fatalf("edits = %d, want %d", g.EditsThisRound(), n)
 	}
 }

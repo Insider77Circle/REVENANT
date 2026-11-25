@@ -35,3 +35,12 @@ not enforced.
 - **Persistence** is JSONL files, not PostgreSQL. A later PR can back
   `capsule.Registry` and the governor ledger with the existing DB without
   changing these interfaces.
+
+## Staging location (E1 loader probe)
+
+ARTEX's skill loader accepts any subdirectory that contains `SKILL.md` - there is no
+underscore or hidden-directory filter (`github.com/BaaRai/Norma@v0.4.11/skill/skill.go:207-236`,
+directory branch at 216-222). A `skills/_staged/` directory would therefore be loaded as
+live skills. Consequence: drafts are written to `<ARTEX_LOOPC_DIR>/staged/<slug>/`, and
+promotion is the only path that writes into `skills/`. A regression test must prove a
+staged draft is not loadable before promotion.
