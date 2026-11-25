@@ -129,12 +129,12 @@ func (g GitHubSource) Fetch(ctx context.Context, limits Limits) (Result, error) 
 		if name == "" {
 			continue
 		}
-		if unsafePath(name) {
-			return Result{}, fmt.Errorf("unsafe archive path %q", header.Name)
-		}
 		if header.Typeflag != tar.TypeReg {
 			result.Skipped = append(result.Skipped, name+" (not a regular file)")
 			continue
+		}
+		if unsafePath(name) {
+			return Result{}, fmt.Errorf("unsafe archive path %q", header.Name)
 		}
 		if skipPath(name) {
 			result.Skipped = append(result.Skipped, name+" (ignored path)")

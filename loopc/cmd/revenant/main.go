@@ -3,16 +3,20 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/Autumn-27/artex/loopc/bench"
 	"github.com/Autumn-27/artex/loopc/capsule"
+	"github.com/Autumn-27/artex/loopc/extract"
 	"github.com/Autumn-27/artex/loopc/governor"
+	"github.com/Autumn-27/artex/loopc/ingest"
 	"github.com/Autumn-27/artex/loopc/scout"
 )
 
@@ -30,6 +34,8 @@ func main() {
 		benchCmd(os.Args[2:])
 	case "governor":
 		governorCmd(os.Args[2:])
+	case "ingest":
+		ingestCmd(os.Args[2:])
 	default:
 		usage()
 		os.Exit(2)
@@ -303,5 +309,57 @@ func registryImport(args []string) {
 	printJSON(map[string]any{
 		"input": *in, "registry": *path, "added": added,
 		"duplicates": duplicates, "failed": failed,
+	})
+}
+
+// ingestCmd fetches one pinned GitHub archive and reports what it would store.
+// Network access requires ARTEX_LOOPC_INGEST=on, matching the server.
+func ingestCmd(args []string) {
+	enabled := strings.ToLower(strings.TrimSpace(os.Getenv("ARTEX_LOOPC_INGEST")))
+	if enabled != "1" && enabled != "true" && enabled != "on" && enabled != "yes" {
+		fail(errors.New("set ARTEX_LOOPC_INGEST=on to enable network ingest"))
+	}
+	set := flag.NewFlagSet("ingest", flag.ExitOnError)
+	repo := set.String("repo", "", "owner/name")
+	commit := set.String("commit", "", "full 40-character sha")
+	name := set.String("name", "", "source label")
+	out := set.String("out", "", "write the manifest JSON here")
+	_ = set.Parse(args)
+	if strings.TrimSpace(*name) == "" {
+		*name = *repo
+	}
+	source := ingest.GitHubSource{
+		Name: *name, Repo: *repo, Commit: *commit,
+		BaseURL: strings.TrimSpace(os.Getenv("ARTEX_LOOPC_CODELOAD")),
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+	defer cancel()
+	result, err := source.Fetch(ctx, ingest.DefaultLimits())
+	if err != nil {
+		fail(err)
+	}
+	units, err := (extract.Structural{}).Extract(ctx, result)
+	if err != nil {
+		fail(err)
+	}
+	redacted := 0
+	for _, artifact := range result.Artifacts {
+		if artifact.Excerpt == "[redacted]" {
+			redacted++
+		}
+	}
+	if *out != "" {
+		data, err := json.MarshalIndent(result, "", "  ")
+		if err != nil {
+			fail(err)
+		}
+		if err := os.WriteFile(*out, append(data, '\n'), 0o644); err != nil {
+			fail(err)
+		}
+	}
+	printJSON(map[string]any{
+		"repo": result.Repo, "commit": result.Commit, "license": result.License,
+		"files": len(result.Artifacts), "skipped": len(result.Skipped),
+		"bytes": result.Bytes, "units": len(units), "redacted_excerpts": redacted,
 	})
 }

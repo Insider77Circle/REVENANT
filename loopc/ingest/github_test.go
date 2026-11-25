@@ -156,3 +156,21 @@ func TestGitHubRefusesOversizeArchive(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestGitHubSkipsDirectoryEntries(t *testing.T) {
+	sha := strings.Repeat("a", 40)
+	archive := makeArchive(t, []tarEntry{
+		{Name: "repo-" + sha + "/app/", Typeflag: tar.TypeDir},
+		{Name: "repo-" + sha + "/app/main.go", Body: "package main\nfunc Main() {}\n"},
+	})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(archive) }))
+	defer server.Close()
+	allowHost(t, server.URL)
+	result, err := GitHubSource{Repo: "o/r", Commit: sha, BaseURL: server.URL}.Fetch(context.Background(), DefaultLimits())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Artifacts) != 1 || result.Artifacts[0].Path != "app/main.go" {
+		t.Fatalf("artifacts = %+v", result.Artifacts)
+	}
+}

@@ -225,6 +225,14 @@ func LicenseFromArtifacts(artifacts []Artifact) string {
 func spdxOf(text string) string {
 	upper := strings.ToUpper(text)
 	switch {
+	case strings.Contains(upper, "REDISTRIBUTIONS OF SOURCE CODE MUST RETAIN") && strings.Contains(upper, "NEITHER THE NAME"):
+		return "BSD-3-Clause"
+	case strings.Contains(upper, "REDISTRIBUTIONS OF SOURCE CODE MUST RETAIN"):
+		return "BSD-2-Clause"
+	case strings.Contains(upper, "PERMISSION TO USE, COPY, MODIFY, AND/OR DISTRIBUTE THIS SOFTWARE"):
+		return "ISC"
+	case strings.Contains(upper, "CC0 1.0"):
+		return "CC0-1.0"
 	case strings.Contains(upper, "APACHE LICENSE") && strings.Contains(upper, "VERSION 2.0"):
 		return "Apache-2.0"
 	case strings.Contains(upper, "GNU AFFERO GENERAL PUBLIC LICENSE"):

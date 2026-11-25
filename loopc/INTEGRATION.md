@@ -28,7 +28,7 @@ All routes sit under the existing `/api` mux and therefore inherit JWT auth.
 | `ARTEX_LOOPC_DIR` | `<BaseDir>/loopc` | Where `registry.jsonl` and `receipts.jsonl` live |
 | `ARTEX_LOOPC_MAX_EDITS` | `3` | Edit budget for round 0; halves each round with a floor of 1 |
 | `ARTEX_LOOPC_ROUND` | `0` | Annealing round |
-| `ARTEX_LOOPC_OWNER` | unset | When set, `/review` rejects any approval whose owner does not match |
+| `ARTEX_LOOPC_OWNER` | unset | **Required when `ARTEX_LOOPC=on`**: without it every `/review` is refused 403; when set, an approval whose owner does not match is also refused |
 | `ARTEX_LOOPC_SCOUT_ROOT` | unset | Without it, `/scout` refuses (403); paths are resolved inside this root only |
 
 ## Security properties

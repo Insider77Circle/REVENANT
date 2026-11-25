@@ -112,3 +112,17 @@ func TestSymlinksAreSkipped(t *testing.T) {
 		t.Fatalf("skipped = %v", result.Skipped)
 	}
 }
+
+func TestLicenseDetectionFromBsdText(t *testing.T) {
+	bsd3 := "Redistributions of source code must retain the above copyright notice, this list of conditions." + "\n" + "Neither the name of Google Inc. nor the names of its contributors may be used to endorse." + "\n"
+	if got := LicenseFromArtifacts([]Artifact{{Path: "LICENSE", Kind: "text", Text: bsd3}}); got != "BSD-3-Clause" {
+		t.Fatalf("bsd3 = %q", got)
+	}
+	bsd2 := "Redistributions of source code must retain the above copyright notice, this list of conditions." + "\n"
+	if got := LicenseFromArtifacts([]Artifact{{Path: "LICENSE", Kind: "text", Text: bsd2}}); got != "BSD-2-Clause" {
+		t.Fatalf("bsd2 = %q", got)
+	}
+	if got := LicenseFromArtifacts([]Artifact{{Path: "LICENSE", Kind: "text", Text: "CC0 1.0 Universal"}}); got != "CC0-1.0" {
+		t.Fatalf("cc0 = %q", got)
+	}
+}
