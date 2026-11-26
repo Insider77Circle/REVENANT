@@ -66,7 +66,7 @@ func TestLoopCAddCapsuleAndDuplicate(t *testing.T) {
 
 func TestLoopCReviewRefusesSelfApproval(t *testing.T) {
 	s := newLoopCTestServer(t, map[string]string{"ARTEX_LOOPC": "on", "ARTEX_LOOPC_OWNER": "agent:scout"})
-	body := `{"proposal":{"id":"p1","capsule_id":"c1","capsule_hash":"h","surface":"skill_markdown","module":"skill","proposer":"agent:scout"},"bench":{"task_set_id":"h1","held_out":true,"passed":true,"aggregate_delta":1},"approval":{"owner":"agent:scout"}}`
+	body := `{"proposal":{"id":"p1","capsule_id":"c1","capsule_hash":"h","surface":"skill_markdown","files":["skills/x/SKILL.md"],"module":"skill","proposer":"agent:scout"},"bench":{"task_set_id":"h1","held_out":true,"passed":true,"aggregate_delta":1},"approval":{"owner":"agent:scout"}}`
 	rec := httptest.NewRecorder()
 	s.loopcReview(rec, httptest.NewRequest("POST", "/api/loopc/review", strings.NewReader(body)))
 	if rec.Code != 200 {
@@ -79,7 +79,7 @@ func TestLoopCReviewRefusesSelfApproval(t *testing.T) {
 
 func TestLoopCReviewAdoptsWithOwner(t *testing.T) {
 	s := newLoopCTestServer(t, map[string]string{"ARTEX_LOOPC": "on", "ARTEX_LOOPC_OWNER": "owner:test"})
-	body := `{"proposal":{"id":"p1","capsule_id":"c1","capsule_hash":"h","surface":"skill_markdown","module":"skill","rollback_ref":"v1","proposer":"agent:scout"},"bench":{"task_set_id":"h1","held_out":true,"passed":true,"aggregate_delta":1},"approval":{"owner":"owner:test"}}`
+	body := `{"proposal":{"id":"p1","capsule_id":"c1","capsule_hash":"h","surface":"skill_markdown","files":["skills/x/SKILL.md"],"module":"skill","rollback_ref":"v1","proposer":"agent:scout"},"bench":{"task_set_id":"h1","held_out":true,"passed":true,"aggregate_delta":1},"approval":{"owner":"owner:test"}}`
 	rec := httptest.NewRecorder()
 	s.loopcReview(rec, httptest.NewRequest("POST", "/api/loopc/review", strings.NewReader(body)))
 	if rec.Code != 200 {

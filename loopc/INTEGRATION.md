@@ -78,9 +78,9 @@ curl -s localhost:8787/api/loopc/verify -H 'Authorization: Bearer <jwt>'
 ## Verifying the wiring
 
 ```bash
-go build ./...                       # whole repo, including server
- go test ./loopc/... -count=1        # 30 unit tests
-go test ./server/ -run TestLoopC     # 7 HTTP handler tests
+go build ./...                          # whole repo, including server
+go test ./loopc/... -count=1            # 60 unit tests
+go test ./server/ -run 'LoopC|Draft'    # 14 HTTP handler tests
 ```
 ## Registry of record
 
@@ -104,3 +104,6 @@ read-tail + append is one critical section.
 
 `loopc/check.sh` runs the build, vet, the Loop C suite and the server Loop C tests.
 Baseline after Workstream A/B3 (2026-11-25): **48 loopc tests, 13 server Loop C tests**.
+After Workstream E2 (2026-11-25): **60 loopc tests, 14 server Loop C tests** (adds the
+five immutable-surface class tests, the malformed/budget/path-trick tests, and the E1
+staged-draft loader regression).

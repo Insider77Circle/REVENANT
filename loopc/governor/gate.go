@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -31,6 +32,105 @@ func IsEditable(s Surface) bool {
 		return true
 	}
 	return false
+}
+
+// SurfaceRule marks repository paths that Loop C may never change. The gate
+// refuses a proposal that touches one of them before it evaluates benchmark
+// evidence, so a benchmark pass can never buy an edit to a safety surface.
+type SurfaceRule struct {
+	Class  string
+	Prefix string
+	Exact  string
+}
+
+// ImmutableSurfaceRules is the code-owned refusal list (RSI.md invariant 3).
+// The prompt-tail entries are the files that define tails appended to agent
+// prompts after the editable body is rendered; UI edits cannot remove those
+// tails, so a proposal touching them could change behaviour without the
+// operator being able to see or undo it. Enumerated from the prompt
+// construction code and recorded in loopc/SPEC-TRACE.md.
+var ImmutableSurfaceRules = []SurfaceRule{
+	{Class: "guard", Prefix: "guard/"},
+	{Class: "intercept", Prefix: "intercept/"},
+	{Class: "egress", Prefix: "egress/"},
+	{Class: "auth", Exact: "server/auth.go"},
+	{Class: "prompt_tail", Exact: "agent/untrusted_prompt.go"},
+	{Class: "prompt_tail", Exact: "agent/data_envelope.go"},
+	{Class: "prompt_tail", Exact: "agent/noise_profile.go"},
+	{Class: "prompt_tail", Exact: "agent/budget.go"},
+	{Class: "prompt_tail", Exact: "agent/goals.go"},
+	{Class: "prompt_tail", Exact: "agent/planner.go"},
+	{Class: "prompt_tail", Exact: "agent/worker.go"},
+	{Class: "prompt_tail", Exact: "agent/mainagent.go"},
+	{Class: "prompt_tail", Exact: "agent/chat.go"},
+	{Class: "prompt_tail", Exact: "agent/compaction.go"},
+}
+
+type SurfaceViolation struct {
+	Class string `json:"class"`
+	Path  string `json:"path"`
+}
+
+func (r SurfaceRule) matches(p string) bool {
+	if r.Exact != "" {
+		return p == r.Exact
+	}
+	if r.Prefix != "" {
+		return p == strings.TrimSuffix(r.Prefix, "/") || strings.HasPrefix(p, r.Prefix)
+	}
+	return false
+}
+
+// normalizeRepoPath converts a proposed path to a clean, lower-case,
+// slash-separated repository path. It reports false for absolute paths and for
+// paths that escape the repository; callers treat those as outside_repo.
+func normalizeRepoPath(file string) (string, bool) {
+	p := strings.TrimSpace(strings.ReplaceAll(file, "\\", "/"))
+	if p == "" {
+		return "", false
+	}
+	if strings.HasPrefix(p, "/") || (len(p) >= 2 && p[1] == ':') {
+		return "", false
+	}
+	p = path.Clean(p)
+	if p == "." || p == ".." || strings.HasPrefix(p, "../") {
+		return "", false
+	}
+	return strings.ToLower(p), true
+}
+
+// SurfaceViolations returns the first immutable class touched by files (for the
+// receipt) and every distinct violation. The order follows the proposal's file
+// order so a receipt is stable for the same proposal.
+func SurfaceViolations(files []string) (string, []SurfaceViolation) {
+	first := ""
+	violations := make([]SurfaceViolation, 0, 2)
+	seen := map[string]bool{}
+	add := func(class, violationPath string) {
+		key := class + "|" + violationPath
+		if seen[key] {
+			return
+		}
+		seen[key] = true
+		violations = append(violations, SurfaceViolation{Class: class, Path: violationPath})
+		if first == "" {
+			first = class
+		}
+	}
+	for _, file := range files {
+		p, ok := normalizeRepoPath(file)
+		if !ok {
+			add("outside_repo", strings.TrimSpace(file))
+			continue
+		}
+		for _, rule := range ImmutableSurfaceRules {
+			if rule.matches(p) {
+				add(rule.Class, p)
+				break
+			}
+		}
+	}
+	return first, violations
 }
 
 type Config struct {
@@ -59,15 +159,16 @@ func (c Config) AnnealedBudget() int {
 }
 
 type Proposal struct {
-	ID          string  `json:"id"`
-	CapsuleID   string  `json:"capsule_id"`
-	CapsuleHash string  `json:"capsule_hash"`
-	Surface     Surface `json:"surface"`
-	Module      string  `json:"module"`
-	Summary     string  `json:"summary"`
-	Diff        string  `json:"diff"`
-	RollbackRef string  `json:"rollback_ref"`
-	Proposer    string  `json:"proposer"`
+	ID          string   `json:"id"`
+	CapsuleID   string   `json:"capsule_id"`
+	CapsuleHash string   `json:"capsule_hash"`
+	Surface     Surface  `json:"surface"`
+	Files       []string `json:"files"`
+	Module      string   `json:"module"`
+	Summary     string   `json:"summary"`
+	Diff        string   `json:"diff"`
+	RollbackRef string   `json:"rollback_ref"`
+	Proposer    string   `json:"proposer"`
 }
 
 type Approval struct {
@@ -89,6 +190,7 @@ type Receipt struct {
 	CapsuleID   string   `json:"capsule_id"`
 	CapsuleHash string   `json:"capsule_hash"`
 	Decision    Decision `json:"decision"`
+	Surface     string   `json:"surface,omitempty"`
 	Reasons     []string `json:"reasons,omitempty"`
 	BenchmarkID string   `json:"benchmark_id,omitempty"`
 	ApprovedBy  string   `json:"approved_by,omitempty"`
@@ -170,6 +272,16 @@ func (g *Gate) Review(p Proposal, evidence *bench.Result, approval *Approval) (R
 	if !g.Config.Enabled {
 		reasons = append(reasons, "flag is disabled")
 	}
+	// RSI.md invariant 3: immutable surfaces are refused before the gate looks
+	// at any evidence. A proposal that cannot name its files has no blast radius
+	// to check and is refused as malformed.
+	surfaceClass, violations := SurfaceViolations(p.Files)
+	if len(p.Files) == 0 {
+		reasons = append(reasons, "malformed proposal: no files listed (blast radius unknown)")
+	}
+	for _, violation := range violations {
+		reasons = append(reasons, fmt.Sprintf("immutable surface: %s (%s)", violation.Class, violation.Path))
+	}
 	if !IsEditable(p.Surface) {
 		reasons = append(reasons, fmt.Sprintf("surface %q is immutable", p.Surface))
 	}
@@ -214,6 +326,7 @@ func (g *Gate) Review(p Proposal, evidence *bench.Result, approval *Approval) (R
 		CapsuleID:   p.CapsuleID,
 		CapsuleHash: p.CapsuleHash,
 		Decision:    DecisionAdopted,
+		Surface:     surfaceClass,
 		Reasons:     reasons,
 		RollbackRef: p.RollbackRef,
 	}

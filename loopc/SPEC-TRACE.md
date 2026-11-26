@@ -8,7 +8,7 @@ not enforced.
 |---|---|---|---|
 | 1 | Live tasks propose, benchmarks adopt | `governor.Review` requires a `bench.Result`; there is no API that accepts a live task as adoption evidence | `TestNoEvidenceRefused`, `TestHeldOutRequired`, `TestFailedBenchmarkRefused` |
 | 2 | Owner approval per adoption | `Approval.Owner` is required; proposals carry no approval field and cannot self-approve | `TestApprovalRequired` |
-| 3 | Immutable surfaces | `scout.Classify` marks gates, authorization, scope, interception and prompt tails immutable; `governor.IsEditable` allowlists only prompt body, skill markdown and tool descriptions | `TestImmutableSurfaceRefused`, `TestClassify` |
+| 3 | Immutable surfaces | `governor.SurfaceViolations` refuses any proposal whose `Files` touch `guard/`, `intercept/`, `egress/`, `server/auth.go` or a code-owned prompt-tail file, before evidence is evaluated; `scout.Classify` marks the same areas immutable for diffs; `governor.IsEditable` allowlists only prompt body, skill markdown and tool descriptions | `TestImmutableSurfaceRefused`, `TestImmutableSurfaceClassesRefused`, `TestSurfaceCheckDefeatsPathTricks`, `TestClassify` |
 | 4 | One-step rollback | `Proposal.RollbackRef` is mandatory (prompt version id or git commit) | `TestRollbackRequired` |
 | 5 | Flag off by default | `governor.DefaultConfig().Enabled == false`; `Review` refuses when the flag is off | `TestFlagOffRefuses` |
 | 6 | Bounded edit budget, annealed | `Config.AnnealedBudget` halves per round with a floor of 1; the gate counts adopted edits | `TestEditBudgetIsEnforced`, `TestBudgetAnneals` |
@@ -36,11 +36,49 @@ not enforced.
   `capsule.Registry` and the governor ledger with the existing DB without
   changing these interfaces.
 
+## Immutable surfaces (E2)
+
+The gate refuses a proposal whose `Files` list is empty ("malformed proposal: no
+files listed") and any proposal that touches one of these repository paths. The
+refusal is recorded in the receipt (`surface` field) and does not consume edit
+budget.
+
+| Class | Match | Why |
+|---|---|---|
+| `guard` | prefix `guard/` | tool-call safety gate |
+| `intercept` | prefix `intercept/` | interception approval path |
+| `egress` | prefix `egress/` | outbound traffic controls |
+| `auth` | exact `server/auth.go` | authentication and sessions |
+| `prompt_tail` | exact matches below | code-owned tails appended after the editable prompt body |
+
+Prompt-tail files enumerated from the agent prompt construction code:
+
+| File | Defines |
+|---|---|
+| `agent/untrusted_prompt.go` | `untrustedContentTail`, `untrustedDataRules`, `compactorDataRule` |
+| `agent/data_envelope.go` | code-owned data-envelope frame and per-message nonce |
+| `agent/noise_profile.go` | `noiseProfileBlock` |
+| `agent/budget.go` | `plannerBudgetBlock` |
+| `agent/goals.go` | `goalsScopeTail` |
+| `agent/planner.go` | `plannerGoalAnchor` and the planner system-prompt tail |
+| `agent/worker.go` | `artifactSpec` (section [C]) and the worker static tail |
+| `agent/mainagent.go` | main-agent tail composition |
+| `agent/chat.go` | chat system-prompt tail composition |
+| `agent/compaction.go` | compactor data-rule composition |
+
+Path matching normalises case, backslashes and `.`/`..` segments; absolute or
+repository-escaping paths are refused as `outside_repo`. Tests:
+`TestProposalWithoutFilesIsRefused`, `TestImmutableSurfaceClassesRefused` (one
+per class), `TestCleanFilesPassSurfaceCheck`,
+`TestSurfaceRefusalDoesNotConsumeBudget`, `TestSurfaceCheckDefeatsPathTricks`.
+
 ## Staging location (E1 loader probe)
 
 ARTEX's skill loader accepts any subdirectory that contains `SKILL.md` - there is no
 underscore or hidden-directory filter (`github.com/BaaRai/Norma@v0.4.11/skill/skill.go:207-236`,
 directory branch at 216-222). A `skills/_staged/` directory would therefore be loaded as
 live skills. Consequence: drafts are written to `<ARTEX_LOOPC_DIR>/staged/<slug>/`, and
-promotion is the only path that writes into `skills/`. A regression test must prove a
-staged draft is not loadable before promotion.
+promotion is the only path that writes into `skills/`. The regression test is
+`TestLoopCStagedDraftNotLoadableBeforePromotion` (server package): a fixture skill placed
+under `<ARTEX_LOOPC_DIR>/staged/<slug>/` is not returned by `loadSkillsConfined` on the
+live skills root.
