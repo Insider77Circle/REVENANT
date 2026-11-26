@@ -15,28 +15,31 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Autumn-27/artex/loopc/build"
 	"github.com/Autumn-27/artex/loopc/extract"
 	"github.com/Autumn-27/artex/loopc/ingest"
 	"github.com/Autumn-27/artex/loopc/knowledge"
 )
 
 type loopcJob struct {
-	ID         string `json:"id"`
-	Source     string `json:"source"`
-	Kind       string `json:"kind"`
-	Root       string `json:"root,omitempty"`
-	Repo       string `json:"repo,omitempty"`
-	Commit     string `json:"commit,omitempty"`
-	License    string `json:"license,omitempty"`
-	Status     string `json:"status"`
-	StartedAt  string `json:"started_at,omitempty"`
-	FinishedAt string `json:"finished_at,omitempty"`
-	Files      int    `json:"files"`
-	Units      int    `json:"units"`
-	Added      int    `json:"added"`
-	Duplicates int    `json:"duplicates"`
-	Skipped    int    `json:"skipped"`
-	Error      string `json:"error,omitempty"`
+	ID            string   `json:"id"`
+	Source        string   `json:"source"`
+	Kind          string   `json:"kind"`
+	Root          string   `json:"root,omitempty"`
+	Repo          string   `json:"repo,omitempty"`
+	Commit        string   `json:"commit,omitempty"`
+	License       string   `json:"license,omitempty"`
+	Status        string   `json:"status"`
+	StartedAt     string   `json:"started_at,omitempty"`
+	FinishedAt    string   `json:"finished_at,omitempty"`
+	Files         int      `json:"files"`
+	Units         int      `json:"units"`
+	Added         int      `json:"added"`
+	Duplicates    int      `json:"duplicates"`
+	Skipped       int      `json:"skipped"`
+	Drafted       int      `json:"drafted"`
+	DraftFailures []string `json:"draft_failures,omitempty"`
+	Error         string   `json:"error,omitempty"`
 }
 
 type loopcJobBoard struct {
@@ -77,6 +80,7 @@ func (s *Server) loopcIngest(w http.ResponseWriter, r *http.Request) {
 		Root   string `json:"root"`
 		Repo   string `json:"repo"`
 		Commit string `json:"commit"`
+		Draft  bool   `json:"draft"`
 	}
 	if err := decode(w, r, &req); err != nil {
 		writeErr(w, 400, err.Error())
@@ -132,13 +136,13 @@ func (s *Server) loopcIngest(w http.ResponseWriter, r *http.Request) {
 	loopcJobs.active = true
 	loopcJobs.mu.Unlock()
 
-	go runIngestJob(id, source, rt.dataDir)
+	go runIngestJob(id, source, rt.dataDir, s.skillDir, req.Draft)
 
 	snapshot, _ := loopcJobs.snapshot(id)
 	writeJSON(w, 202, snapshot)
 }
 
-func runIngestJob(id string, source ingest.Source, dataDir string) {
+func runIngestJob(id string, source ingest.Source, dataDir, skillDir string, draft bool) {
 	defer func() {
 		loopcJobs.mu.Lock()
 		loopcJobs.active = false
@@ -174,7 +178,14 @@ func runIngestJob(id string, source ingest.Source, dataDir string) {
 		return
 	}
 
-	log.Printf("loopc: ingest job %s done files=%d units=%d added=%d duplicates=%d", id, len(result.Artifacts), len(units), added, duplicates)
+	drafted := 0
+	var draftFailures []string
+	if draft {
+		drafted, draftFailures = draftUnits(units, result, dataDir, skillDir)
+	}
+
+	log.Printf("loopc: ingest job %s done files=%d units=%d added=%d duplicates=%d drafted=%d draft_failed=%d",
+		id, len(result.Artifacts), len(units), added, duplicates, drafted, len(draftFailures))
 	loopcJobs.update(id, func(job *loopcJob) {
 		job.Status = "done"
 		job.FinishedAt = time.Now().UTC().Format(time.RFC3339)
@@ -187,7 +198,45 @@ func runIngestJob(id string, source ingest.Source, dataDir string) {
 		job.Repo = result.Repo
 		job.Commit = result.Commit
 		job.License = result.License
+		job.Drafted = drafted
+		job.DraftFailures = draftFailures
 	})
+}
+
+// draftUnits builds and stages every unit while the source text is still in
+// memory. Failures are per unit; one bad unit does not stop the job.
+func draftUnits(units []extract.Unit, result ingest.Result, dataDir, skillDir string) (int, []string) {
+	builder := build.Builder{SkillDir: skillDir}
+	texts := make(map[string]string, len(result.Artifacts))
+	for _, artifact := range result.Artifacts {
+		texts[artifact.Path] = artifact.Text
+	}
+	stagingRoot := filepath.Join(dataDir, "staged")
+	drafted := 0
+	failures := make([]string, 0, 4)
+	for _, unit := range units {
+		path := ""
+		if len(unit.Artifacts) > 0 {
+			path = unit.Artifacts[0]
+		}
+		draft, err := builder.Build(unit, build.Source{
+			Repo: result.Repo, Commit: result.Commit, Path: path,
+			License: result.License, Text: texts[path],
+		})
+		if err != nil {
+			failures = append(failures, unit.ID+": "+err.Error())
+			continue
+		}
+		if _, err := build.WriteStaged(stagingRoot, draft); err != nil {
+			failures = append(failures, unit.ID+": "+err.Error())
+			continue
+		}
+		drafted++
+	}
+	if len(failures) > 20 {
+		failures = append(failures[:20], fmt.Sprintf("... %d more", len(failures)-20))
+	}
+	return drafted, failures
 }
 
 func failJob(id string, err error) {

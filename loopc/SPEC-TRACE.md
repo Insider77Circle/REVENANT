@@ -15,6 +15,17 @@ not enforced.
 | 7 | Attribution to a module | `bench.Compare` reports per-module deltas and names regressions; the gate refuses any regression | `TestRegressionIsAttributedToModule`, `TestRegressionsRefused` |
 | 8 | No self-approval, no silent state | owner must differ from proposer; the capsule registry refuses `status=adopted`; receipts are append-only and hash-chained | `TestSelfApprovalRefused`, `TestRegistryCannotRecordAdoption`, `TestReceiptsChainAndTamperIsDetected` |
 
+## Owner rulings (F, 2026-11-25)
+
+Recorded verbatim from the remainder build order:
+
+- **F0.1 (copyleft): option (b).** Drafting from copyleft sources is allowed as
+  **behaviour-only text with attribution**. Unknown licence still blocks drafting.
+  Permissive licences draft normally.
+- **F0.2 (promotion): option (b).** Promotion is **the owner merging a staged branch**.
+  The server never commits a promotion itself. A governor receipt is required before a
+  promotion branch is prepared.
+
 ## Also enforced from the contract preamble
 
 | Requirement | Implementation | Test |
@@ -35,6 +46,41 @@ With no executor the runner returns `no live executor configured` and a zero
 result - no evidence is produced. Tests: `TestRunnerWithoutExecutorReportsNoEvidence`,
 `TestRunnerRunsPairedArmsWithIdenticalSettings`, `TestRunnerRejectsMislabelledArm`,
 `TestRunnerRejectsTaskWithoutModule`, `TestD2GuttedCandidateIsRefusedEndToEnd`.
+
+## Drafting and promotion (F)
+
+`loopc/build` renders deterministic drafts with a template builder (no model). Staging
+root is `<ARTEX_LOOPC_DIR>/staged/<slug>/` holding `SKILL.md` and `draft.json`; drafting
+runs inside the ingest job (`draft:true`) while the source text is in memory, so no
+source-text cache exists. The non-ingest `POST /api/loopc/drafts` is refused with that
+reason. Checks fail closed and are recorded in `draft.json`: slug plus live-name
+uniqueness, description, real-parser frontmatter (`skill.LoadDir`), six sections with a
+non-empty Procedure, code lines (<=10 standard, exactly 0 copyleft), 8-word shingle
+overlap below 20%, ingest secret patterns, size caps, and complete provenance. A slug
+collision with a different draft is refused, never overwritten.
+
+Licence policy per ruling F0.1: `unknown` blocks; copyleft drafts only as behaviour-only
+text with repo, commit and SPDX licence in References (`copyleft-behaviour-only`);
+permissive drafts run the standard checks.
+
+Promotion per ruling F0.2: `POST /api/loopc/drafts/{id}/promote` requires an adopted
+governor receipt whose proposal id matches the draft, plus `ARTEX_LOOPC_REPO`. It
+prepares `loopc/promote-<slug>` in a git worktree, writes `skills/<slug>/SKILL.md` and
+`promotion.json` there, commits on that branch, and returns the branch name. It never
+writes into `skills/` on the main line. Until a live benchmark executor exists no draft
+can have an adopted receipt, so promotion preparation refuses; that is correct.
+
+Tests: `TestBuildProducesDeterministicSkillMD`, `TestBuildRejectsUnknownLicence`,
+`TestBuildRejectsCopyleftWithCodeBlock`, `TestBuildAllowsCopyleftBehaviourOnlyWithAttribution`,
+`TestBuildAllowsPermissiveCodeBlockWithinLimit`, `TestBuildRejectsSecretInBody`,
+`TestBuildRejectsHighOverlap`, `TestBuildRejectsDuplicateSlug`,
+`TestBuildRejectsIncompleteProvenance`, `TestBuildRejectsOversizedBody`,
+`TestSlugSanitisesTraversal`, `TestSectionAndFrontmatterChecks`,
+`TestStagingLifecycleStaysInsideRoot`, `TestListStagedSkipsMalformedEntries`,
+`TestWriteStagedRefusesSlugCollision`, `TestPreparePromotion*`,
+`TestLoopCDraftListGetDelete`, `TestLoopCDraftAfterIngestRefused`,
+`TestLoopCPromoteRefusedWithoutReceipt`, `TestLoopCPromoteRequiresRepository`,
+`TestLoopCPromotePreparesBranchWithReceipt`.
 
 ## Deliberate gaps (v0)
 

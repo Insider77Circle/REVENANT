@@ -124,6 +124,11 @@ func (s *Server) registerLoopCRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /api/loopc/ingest", s.loopcIngest)
 	mux.HandleFunc("GET /api/loopc/jobs/{id}", s.loopcJobStatus)
 	mux.HandleFunc("GET /api/loopc/units", s.loopcUnits)
+	mux.HandleFunc("GET /api/loopc/drafts", s.loopcListDrafts)
+	mux.HandleFunc("POST /api/loopc/drafts", s.loopcDraftAfterIngest)
+	mux.HandleFunc("GET /api/loopc/drafts/{id}", s.loopcGetDraft)
+	mux.HandleFunc("DELETE /api/loopc/drafts/{id}", s.loopcDeleteDraft)
+	mux.HandleFunc("POST /api/loopc/drafts/{id}/promote", s.loopcPromoteDraft)
 }
 
 func (s *Server) loopcStatus(w http.ResponseWriter, r *http.Request) {

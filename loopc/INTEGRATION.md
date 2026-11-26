@@ -16,9 +16,14 @@ All routes sit under the existing `/api` mux and therefore inherit JWT auth.
 | POST | `/api/loopc/review` | Run the governor on `{proposal, bench, approval}`; returns the receipt, adopted or rejected |
 | POST | `/api/loopc/scout` | Structural diff of `{baseline, fork}`, confined to the configured root |
 | GET | `/api/loopc/verify` | Recompute both hash chains; 409 on tamper |
-| POST | `/api/loopc/ingest` | Start a local-dir ingest job (Phase 1); 403 outside the scout root, 409 while busy |
-| GET | `/api/loopc/jobs/{id}` | Job status and counters |
+| POST | `/api/loopc/ingest` | Start an ingest job; `draft:true` drafts each unit while source text is in memory; 403 outside the scout root, 409 while busy |
+| GET | `/api/loopc/jobs/{id}` | Job status, counters, draft counts |
 | GET | `/api/loopc/units` | Stored reference units (novelty-gated) |
+| GET | `/api/loopc/drafts` | Staged drafts under `<ARTEX_LOOPC_DIR>/staged/<slug>/` |
+| POST | `/api/loopc/drafts` | Refused 400: drafting runs inside ingest while source text is in memory |
+| GET | `/api/loopc/drafts/{id}` | `draft.json` plus the full SKILL.md |
+| DELETE | `/api/loopc/drafts/{id}` | Delete a staged draft; never touches `skills/` |
+| POST | `/api/loopc/drafts/{id}/promote` | Requires an adopted receipt; prepares `loopc/promote-<slug>` for the owner to merge |
 
 ## Environment
 
@@ -30,6 +35,8 @@ All routes sit under the existing `/api` mux and therefore inherit JWT auth.
 | `ARTEX_LOOPC_ROUND` | `0` | Annealing round |
 | `ARTEX_LOOPC_OWNER` | unset | **Required when `ARTEX_LOOPC=on`**: without it every `/review` is refused 403; when set, an approval whose owner does not match is also refused |
 | `ARTEX_LOOPC_SCOUT_ROOT` | unset | Without it, `/scout` refuses (403); paths are resolved inside this root only |
+| `ARTEX_LOOPC_INGEST` | off | Enables GitHub ingest, server and CLI |
+| `ARTEX_LOOPC_REPO` | unset | Repository that holds the promotion branch; without it `/promote` refuses 409 |
 
 ## Security properties
 
@@ -79,8 +86,8 @@ curl -s localhost:8787/api/loopc/verify -H 'Authorization: Bearer <jwt>'
 
 ```bash
 go build ./...                          # whole repo, including server
-go test ./loopc/... -count=1            # 66 unit tests
-go test ./server/ -run 'LoopC|Draft'    # 14 HTTP handler tests
+go test ./loopc/... -count=1            # 87 unit tests
+go test ./server/ -run 'LoopC|Draft'    # 19 HTTP handler tests
 ```
 ## Registry of record
 
@@ -109,3 +116,6 @@ five immutable-surface class tests, the malformed/budget/path-trick tests, and t
 staged-draft loader regression).
 After Workstream D (2026-11-25): **66 loopc tests, 14 server Loop C tests** (adds the
 runner seam, the no-executor refusal, arm-labelling checks and the D2 falsification).
+After Workstream F (2026-11-25): **87 loopc tests, 19 server Loop C tests** (adds the
+build package's licence/overlap/secret/determinism/promotion tests and the draft HTTP
+surface).

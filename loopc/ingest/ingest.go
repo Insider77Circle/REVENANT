@@ -278,6 +278,11 @@ func redact(value string) bool {
 	return false
 }
 
+// ContainsSecret reports whether text matches one of the secret patterns used
+// to redact artifact excerpts. Drafting uses the same patterns so a draft that
+// would leak a credential is refused before it reaches staging.
+func ContainsSecret(text string) bool { return redact(text) }
+
 func truncate(value string, limit int) string {
 	if len(value) <= limit {
 		return value

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/loopc/bench"
+	"github.com/Autumn-27/artex/loopc/build"
 	"github.com/Autumn-27/artex/loopc/capsule"
 	"github.com/Autumn-27/artex/loopc/extract"
 	"github.com/Autumn-27/artex/loopc/governor"
@@ -324,7 +325,13 @@ func ingestCmd(args []string) {
 	commit := set.String("commit", "", "full 40-character sha")
 	name := set.String("name", "", "source label")
 	out := set.String("out", "", "write the manifest JSON here")
+	draft := set.Bool("draft", false, "build and stage a skill draft for every unit")
+	staging := set.String("staging", "", "staging root for drafts (requires --draft)")
+	skills := set.String("skills", "", "live skills tree for duplicate-name checks (requires --draft)")
 	_ = set.Parse(args)
+	if *draft && (strings.TrimSpace(*staging) == "" || strings.TrimSpace(*skills) == "") {
+		fail(errors.New("--draft requires --staging and --skills"))
+	}
 	if strings.TrimSpace(*name) == "" {
 		*name = *repo
 	}
@@ -342,6 +349,35 @@ func ingestCmd(args []string) {
 	if err != nil {
 		fail(err)
 	}
+	drafted := 0
+	var draftFailures []string
+	if *draft {
+		builder := build.Builder{SkillDir: strings.TrimSpace(*skills)}
+		texts := make(map[string]string, len(result.Artifacts))
+		for _, artifact := range result.Artifacts {
+			texts[artifact.Path] = artifact.Text
+		}
+		stagingRoot := strings.TrimSpace(*staging)
+		for _, unit := range units {
+			path := ""
+			if len(unit.Artifacts) > 0 {
+				path = unit.Artifacts[0]
+			}
+			d, err := builder.Build(unit, build.Source{
+				Repo: result.Repo, Commit: result.Commit, Path: path,
+				License: result.License, Text: texts[path],
+			})
+			if err != nil {
+				draftFailures = append(draftFailures, unit.ID+": "+err.Error())
+				continue
+			}
+			if _, err := build.WriteStaged(stagingRoot, d); err != nil {
+				draftFailures = append(draftFailures, unit.ID+": "+err.Error())
+				continue
+			}
+			drafted++
+		}
+	}
 	redacted := 0
 	for _, artifact := range result.Artifacts {
 		if artifact.Excerpt == "[redacted]" {
@@ -357,9 +393,14 @@ func ingestCmd(args []string) {
 			fail(err)
 		}
 	}
-	printJSON(map[string]any{
+	summary := map[string]any{
 		"repo": result.Repo, "commit": result.Commit, "license": result.License,
 		"files": len(result.Artifacts), "skipped": len(result.Skipped),
 		"bytes": result.Bytes, "units": len(units), "redacted_excerpts": redacted,
-	})
+	}
+	if *draft {
+		summary["drafted"] = drafted
+		summary["draft_failures"] = draftFailures
+	}
+	printJSON(summary)
 }
