@@ -24,12 +24,27 @@ not enforced.
 | Tolerance is explicit | `--tolerance` flag, default 0 | `TestToleranceAllowsSmallDip` |
 | No fork code copied or executed | `scout` stores SHA-256 hashes and paths only; content never enters a capsule | `TestContentNeverLeaksIntoCandidates` |
 
+## Benchmark runner (D)
+
+`bench.Runner` runs the same held-out task list through both arms with identical
+settings (model, profile, seed, judge, budget), refuses an arm that returns the
+wrong variant label, and feeds the runs to `Compare` so regressions stay
+attributed to a module. Live task execution is deliberately absent: the future
+executor will drive a live ARTEX server and read `GET /api/tasks/{id}/outcome`.
+With no executor the runner returns `no live executor configured` and a zero
+result - no evidence is produced. Tests: `TestRunnerWithoutExecutorReportsNoEvidence`,
+`TestRunnerRunsPairedArmsWithIdenticalSettings`, `TestRunnerRejectsMislabelledArm`,
+`TestRunnerRejectsTaskWithoutModule`, `TestD2GuttedCandidateIsRefusedEndToEnd`.
+
 ## Deliberate gaps (v0)
 
 - **Builder** (clean-room reimplementation) is not implemented: it needs a model
   and a review surface. This module stops at adopted capsules.
-- **Benchmark adapter** is not implemented: `bench.Compare` consumes metrics.
-  Running ARTEX tasks and producing those metrics is the host's job.
+- **Benchmark runner** is implemented as a seam: `bench.Runner` runs both arms
+  through an `Executor` and feeds `bench.Compare`. No live executor exists under
+  this order (no PostgreSQL, no LLM key); with none configured it returns
+  `no live executor configured` and produces no evidence. D2 proves a gutted
+  candidate is refused end to end (`TestD2GuttedCandidateIsRefusedEndToEnd`).
 - **Loop D** (counter-emulation) and **PASSIVE_INTEL** are separate, unbuilt
   specs and deliberately out of scope.
 - **Persistence** is JSONL files, not PostgreSQL. A later PR can back
