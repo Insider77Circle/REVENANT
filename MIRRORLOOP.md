@@ -1,3 +1,5 @@
+![MIRRORLOOP](docs/revenant/mirrorloop-hero.png)
+
 # MIRRORLOOP — Detector-in-the-Loop Planner Training
 
 **Status: concept / proof-of-concept design. No code ships with this document.**
