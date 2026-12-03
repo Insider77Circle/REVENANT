@@ -1,5 +1,7 @@
 # ARTEX RED TEAM — the self-critique module
 
+![ARTEX RED TEAM](redteam/redteam-hero.jpg)
+
 **Status: built module, first run complete (2026-12-02). Mode 1 (Review) is
 available now; Modes 2–3 are specified and gated on the evidence plumbing
 described below.** ARTEX RED TEAM is published as part of REVENANT, the MACR
