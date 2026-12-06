@@ -12,6 +12,14 @@ ARTEX is a formidable autonomous penetration-testing framework — and a frozen 
 
 > Introduced to the upstream maintainer here: [BaaRai/ARTEX#486](https://github.com/BaaRai/ARTEX/issues/486)
 
+## Why this exists — the "so what"
+
+The obvious way to make a security tool learn from its ecosystem is also the dangerous way: copy the forks' code. That is how a tool absorbs stripped guardrails, someone else's backdoor, and license poison — silently, at machine speed. The ecosystem REVENANT learns from includes forks built specifically to remove the original's safety constraints.
+
+REVENANT is the other way. It learns the *technique*, never the code: Scout reads the forks and records what they do in plain language; Builder reimplements from that description, clean-room; and nothing enters the active tool without passing a held-out benchmark and a recorded owner approval — gated in code by the JEV governor, with a hash-chained receipt for every adoption. Techniques that never prove themselves stay candidates forever. The registry currently holds 96 of them, and all 96 are still candidates — that is not a backlog, it is the gate working.
+
+The result is a security tool whose capability compounds while its trust surface doesn't: it can learn from a hostile ecosystem without becoming it.
+
 ## How it works
 
 ![REVENANT loop](docs/revenant/revenant-loop.png)
