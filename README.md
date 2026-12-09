@@ -1,3 +1,8 @@
+> ## ⚠️ DISCLAIMER — DEFENSIVE RESEARCH ONLY
+> **Everything in this repository is for defensive research purposes only.** REVENANT studies offensive AI tooling and the ARTEX fork ecosystem in order to build detection, governance, and countermeasures. Nothing here is intended for unauthorized use against any system the operator does not own or have explicit permission to test. The overlay ships disabled; execution happens only in the owner's lab, per batch, on the owner's word.
+
+---
+
 # REVENANT
 
 ### The learning layer for ARTEX
@@ -11,6 +16,20 @@ ARTEX is a formidable autonomous penetration-testing framework — and a frozen 
 **REVENANT makes ARTEX learn.** It is a MACR (MUSE Adaptive Cognitive Runtime) overlay that implements the harness-level self-improvement loop — **Loop C** — specified in ARTEX's own [`RSI.md`](RSI.md), which the upstream project defines by contract but has not built. REVENANT adds the one thing the contract never contemplated: learning from *outside* its own tasks, from the whole fork ecosystem.
 
 > Introduced to the upstream maintainer here: [BaaRai/ARTEX#486](https://github.com/BaaRai/ARTEX/issues/486)
+
+## The learning loop — REVENANT × FRONTIER × NEGATIVE GRAPH
+
+![The learning loop](docs/revenant/learning-loop.svg)
+
+Stock ARTEX has three structural limits: it is **static** (run 100 is no smarter than run 1), it dispatches by **planner intuition** rather than measured value, and it is **amnesiac** — failures are recorded but never generalized, so ruled-out space gets retested forever. Three governed components close the loop:
+
+| Component | What it does | Status |
+|---|---|---|
+| **REVENANT** (Loop C overlay) | Learns techniques from the fork ecosystem, clean-room, and adopts only what held-out benchmarks prove — capability compounds across runs | ✅ Built (Phases 1–2) — overlay ships OFF |
+| [**FRONTIER**](loopc/frontier/README.md) | Scores the asset graph's unexplored frontier by structural position — bridges, betweenness, expected information gain — and re-ranks the intent queue. The planner's intuition becomes arithmetic | 🔷 Design — governed candidate |
+| [**NEGATIVE GRAPH**](loopc/negative-graph/README.md) | Distills failed intents into defeasible, expiring constraints propagated across the exploration graph, so no worker ever retests ruled-out space — with a probation quota so new techniques can't be starved by old conclusions | 🔷 Design — governed candidate |
+
+Both new modules run *through* the same adoption gate as every technique: flag off by default, factorial benchmarks (module on/off × technique) so policy effects and technique effects are measured separately, and hash-chained receipts for every adoption — and, for NEGATIVE GRAPH, for every suppression.
 
 ## Why this exists — the "so what"
 
@@ -56,6 +75,7 @@ ARTEX already learns within a task (Loop A) and records lessons across tasks in 
 | 1 | Scout ecosystem pass — 21/21 forks read first-hand | ✅ Done — **96 techniques** registered (63 high confidence). First-hand reading corrected published survey claims (e.g. one fork's widely-reported proxy pool is not in its code) |
 | 2 | Governor adoption gate + capsule wiring | ✅ Built — pipeline `candidate → staged → benchmarked → adopted`; adoption refuses without flag + passing benchmark + recorded owner approval; hash-chained decision receipts; 14/14 tests pass; **overlay ships OFF** |
 | 3 | Builder clean-room modules (access-persistence first) + held-out benchmark runs | ⏳ Gated — requires the owner's lab and per-batch go-ahead |
+| 3.5 | FRONTIER + NEGATIVE GRAPH policy modules (designs in `loopc/frontier/`, `loopc/negative-graph/`) | 🔷 Design — wired in as governed candidates 2026-12-09; build gated on the same lab + per-batch rule as Phase 3 |
 | 4 | Loop B lesson promotion path | Planned |
 | 5 | Cross-technique fusion proposals through the novelty gate | Planned |
 
