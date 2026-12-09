@@ -28,8 +28,13 @@ Stock ARTEX has three structural limits: it is **static** (run 100 is no smarter
 | **REVENANT** (Loop C overlay) | Learns techniques from the fork ecosystem, clean-room, and adopts only what held-out benchmarks prove — capability compounds across runs | ✅ Built (Phases 1–2) — overlay ships OFF |
 | [**FRONTIER**](loopc/frontier/README.md) | Scores the asset graph's unexplored frontier by structural position — bridges, betweenness, expected information gain — and re-ranks the intent queue. The planner's intuition becomes arithmetic | 🔷 Design — governed candidate |
 | [**NEGATIVE GRAPH**](loopc/negative-graph/README.md) | Distills failed intents into defeasible, expiring constraints propagated across the exploration graph, so no worker ever retests ruled-out space — with a probation quota so new techniques can't be starved by old conclusions | 🔷 Design — governed candidate |
+| [**ANTI-HONEYPOT**](loopc/anti-honeypot/README.md) | A staged, cost-ordered probe ladder that recognizes deception environments — honeypots, shadows, agent traps — before the agent burns budget, leaks its playbook, or gets counter-exploited; verdicts run CLEAR / SUSPECT / DECOY-CONFIRMED / INSTRUMENTED-REAL | 🔷 Design — governed candidate (Agent X gate PASS 0.72) |
 
-Both new modules run *through* the same adoption gate as every technique: flag off by default, factorial benchmarks (module on/off × technique) so policy effects and technique effects are measured separately, and hash-chained receipts for every adoption — and, for NEGATIVE GRAPH, for every suppression.
+All three policy modules run *through* the same adoption gate as every technique: flag off by default, factorial benchmarks (module on/off × technique) so policy effects and technique effects are measured separately, and hash-chained receipts for every adoption — and, for NEGATIVE GRAPH, for every suppression.
+
+![ANTI-HONEYPOT — the probe ladder and the verdict bands](docs/revenant/anti-honeypot.svg)
+
+ANTI-HONEYPOT exists because the measurement now exists: against a source-planned honeypot defense, stock ARTEX's real compromises fell from 20/40 to 0/40 — its exploits *succeeded on a shadow* while it reported a planted fake secret as genuine in 30 of 120 runs (Roh et al. 2026, arXiv:2611.07611). The module's job is to make sure the loop's budget and playbook are spent on systems that exist.
 
 ## Why this exists — the "so what"
 
@@ -76,6 +81,7 @@ ARTEX already learns within a task (Loop A) and records lessons across tasks in 
 | 2 | Governor adoption gate + capsule wiring | ✅ Built — pipeline `candidate → staged → benchmarked → adopted`; adoption refuses without flag + passing benchmark + recorded owner approval; hash-chained decision receipts; 14/14 tests pass; **overlay ships OFF** |
 | 3 | Builder clean-room modules (access-persistence first) + held-out benchmark runs | ⏳ Gated — requires the owner's lab and per-batch go-ahead |
 | 3.5 | FRONTIER + NEGATIVE GRAPH policy modules (designs in `loopc/frontier/`, `loopc/negative-graph/`) | 🔷 Design — wired in as governed candidates 2026-12-09; build gated on the same lab + per-batch rule as Phase 3 |
+| 3.6 | ANTI-HONEYPOT deception-recognition module (design in `loopc/anti-honeypot/`) | 🔷 Design — Agent X gate PASS 0.72, wired in as a governed candidate 2026-12-09; build gated on the same lab + per-batch rule |
 | 4 | Loop B lesson promotion path | Planned |
 | 5 | Cross-technique fusion proposals through the novelty gate | Planned |
 
