@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="780" fill="#0a0e14"/>
+  <text x="600" y="52" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" letter-spacing="4" fill="#f1f5f9">THE LEARNING LOOP</text>
+  <text x="600" y="82" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="16" fill="#94a3b8">REVENANT &#215; FRONTIER &#215; NEGATIVE GRAPH &#8212; every run starts smarter than the last</text>
+
+  <!-- FRONTIER (top) -->
+  <rect x="385" y="120" width="430" height="110" rx="14" fill="#0f2a28" stroke="#14b8a6" stroke-width="2.5"/>
+  <text x="600" y="162" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#2dd4bf">FRONTIER</text>
+  <text x="600" y="190" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">Scores the asset graph &#8212; bridges, betweenness,</text>
+  <text x="600" y="212" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">expected information gain &#8212; picks where to look next</text>
+
+  <!-- ENGAGE / ARTEX (right) -->
+  <rect x="800" y="330" width="360" height="120" rx="14" fill="#0e1e3a" stroke="#3b82f6" stroke-width="2.5"/>
+  <text x="980" y="374" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#60a5fa">ENGAGE &#8212; ARTEX</text>
+  <text x="980" y="402" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">Workers execute intents;</text>
+  <text x="980" y="424" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">every finding bound to its evidence</text>
+
+  <!-- NEGATIVE GRAPH (bottom) -->
+  <rect x="385" y="540" width="430" height="110" rx="14" fill="#2e2107" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="600" y="582" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#fbbf24">NEGATIVE GRAPH</text>
+  <text x="600" y="610" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">Failures distilled into defeasible constraints &#8212;</text>
+  <text x="600" y="632" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">ruled-out space is never retested</text>
+
+  <!-- REVENANT GOVERNOR (left) -->
+  <rect x="40" y="330" width="360" height="120" rx="14" fill="#241038" stroke="#a855f7" stroke-width="2.5"/>
+  <text x="220" y="374" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#c084fc">REVENANT GOVERNOR</text>
+  <text x="220" y="402" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">Benchmarks + owner approval gate every</text>
+  <text x="220" y="424" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#e2e8f0">adoption; techniques stored as capsules</text>
+
+  <!-- arrows: FRONTIER -> ENGAGE -->
+  <path d="M 830 200 C 950 220, 990 260, 985 322" fill="none" stroke="#94a3b8" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="955" y="245" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#94a3b8">ranked intents</text>
+  <!-- arrows: ENGAGE -> NEGATIVE GRAPH -->
+  <path d="M 900 458 C 850 510, 780 540, 720 552" fill="none" stroke="#94a3b8" stroke-width="3" marker-end="url(#arr)" transform="translate(105,0)"/>
+  <text x="905" y="520" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#94a3b8">outcomes, incl. failures</text>
+  <!-- arrows: NEGATIVE GRAPH -> GOVERNOR -->
+  <path d="M 370 610 C 260 580, 215 520, 218 458" fill="none" stroke="#94a3b8" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="215" y="545" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#94a3b8">constraint candidates</text>
+  <!-- arrows: GOVERNOR -> FRONTIER -->
+  <path d="M 300 322 C 340 260, 420 235, 470 228" fill="none" stroke="#94a3b8" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="255" y="245" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="14" fill="#94a3b8">adopted techniques</text>
+
+  <!-- center -->
+  <text x="600" y="372" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#f1f5f9">COMPOUNDING CAPABILITY</text>
+  <text x="600" y="400" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#94a3b8">a static tool goes in &#8212;</text>
+  <text x="600" y="422" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="15" fill="#94a3b8">a learning system comes out</text>
+
+  <!-- footer -->
+  <rect x="190" y="700" width="820" height="48" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+  <text x="600" y="730" text-anchor="middle" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="14.5" fill="#cbd5e1">Adoption gate: held-out benchmark + recorded owner approval &#183; overlay ships OFF &#183; defensive research only</text>
+</svg>
