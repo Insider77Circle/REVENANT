@@ -1,5 +1,6 @@
 > ## ⚠️ DISCLAIMER — DEFENSIVE RESEARCH ONLY
 > **Everything in this repository is for defensive research purposes only.** REVENANT studies offensive AI tooling and the ARTEX fork ecosystem in order to build detection, governance, and countermeasures. Nothing here is intended for unauthorized use against any system the operator does not own or have explicit permission to test. The overlay ships disabled; execution happens only in the owner's lab, per batch, on the owner's word.
+> **A note to anyone running these frameworks:** you are being studied — passively, from public signals — so we can build better defensive products to detect and block this class of tooling. That's what this research is for.
 
 ---
 
