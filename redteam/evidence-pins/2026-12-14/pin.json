@@ -1,0 +1,60 @@
+{
+  "pack_version": 1,
+  "generated_at": "2026-12-14T08:11:21+00:00",
+  "generator": "redteam/pinpack/pinpack.py",
+  "repo": {
+    "commit": "8ab52574d41ad386ca30bf18a1a81ebdd3d652a8",
+    "source": "GitHub API GET /repos/Insider77Circle/REVENANT/git/ref/heads/main, read first-hand 2026-12-14"
+  },
+  "data_dir": "/home/hatch/workspace/artex-macr/loopc-data",
+  "status": "UNPINNED",
+  "headline": "UNPINNED — registry.jsonl: absent from data dir /home/hatch/workspace/artex-macr/loopc-data; receipts.jsonl: absent from data dir /home/hatch/workspace/artex-macr/loopc-data.",
+  "chains": {
+    "registry.jsonl": {
+      "file": "registry.jsonl",
+      "present": false,
+      "records": null,
+      "head": null,
+      "verified": false,
+      "detail": "absent from data dir /home/hatch/workspace/artex-macr/loopc-data"
+    },
+    "receipts.jsonl": {
+      "file": "receipts.jsonl",
+      "present": false,
+      "records": null,
+      "head": null,
+      "verified": false,
+      "detail": "absent from data dir /home/hatch/workspace/artex-macr/loopc-data"
+    }
+  },
+  "files": [
+    {
+      "name": "registry.jsonl",
+      "path": "/home/hatch/workspace/artex-macr/loopc-data/registry.jsonl",
+      "present": false,
+      "bytes": null,
+      "sha256": null,
+      "snapshot_mtime": null
+    },
+    {
+      "name": "receipts.jsonl",
+      "path": "/home/hatch/workspace/artex-macr/loopc-data/receipts.jsonl",
+      "present": false,
+      "bytes": null,
+      "sha256": null,
+      "snapshot_mtime": null
+    },
+    {
+      "name": "units.jsonl",
+      "path": "/home/hatch/workspace/artex-macr/loopc-data/units.jsonl",
+      "present": false,
+      "bytes": null,
+      "sha256": null,
+      "snapshot_mtime": null
+    }
+  ],
+  "notes": [
+    "units.jsonl carries no chain head in the MODULE.md section 3 pin (commit + registry head + receipts head); its presence, byte count, whole-file SHA-256 and snapshot time are recorded under files[].",
+    "Chain verification replicates the Go seals in loopc/capsule/capsule.go and loopc/governor/gate.go; see redteam/pinpack/README.md for the format and its limits."
+  ]
+}
