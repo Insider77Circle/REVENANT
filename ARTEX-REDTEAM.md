@@ -29,6 +29,11 @@ owner's recorded approval.
 > a change to them. Findings on immutable surfaces are issued as
 > OWNER-ONLY findings, never as build items.
 
+> **A note to anyone running these frameworks:** you are being studied —
+> passively, from public signals — so we can build better defensive
+> products to detect and block this class of tooling. That's what this
+> research is for.
+
 ---
 
 ## What it is
