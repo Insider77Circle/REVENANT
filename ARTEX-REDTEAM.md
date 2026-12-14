@@ -54,6 +54,66 @@ owner's recorded approval.
 
 ---
 
+## Questions a practitioner asks
+
+**What is ARTEX?**
+An autonomous penetration-testing framework. The original Autumn-27
+repository was deleted in October 2026; the ecosystem continued through
+forks, including the English continuation (BaaRai/ARTEX) that REVENANT is
+built on. ARTEX already learns within a task and records lessons across
+tasks; its harness-level self-improvement loop (Loop C) was left by
+upstream as a contract, not a build.
+
+**What is REVENANT?**
+The governed learning layer that implements Loop C under that contract.
+Scout reads the fork ecosystem and registers technique deltas in plain
+language — no fork code is copied or executed, ever. Builder
+reimplements techniques clean-room. Nothing is adopted without a
+held-out benchmark and a recorded owner approval, gated in code by the
+JEV governor with a hash-chained receipt for every adoption. The
+overlay ships disabled.
+
+**What does ARTEX RED TEAM add?**
+An external critic. It sits outside the ARTEX process, holds no ARTEX
+credentials, and is read-only by construction. INTERROGATOR hunts
+weaknesses and failure modes in the platform's operational evidence;
+META-ARCHITECT compiles the findings into a build order for an external
+builder. The module is always the proposer, never the approver —
+adoption happens only through the governor gate and the owner's
+recorded approval. Findings on immutable surfaces (guard logic, auth,
+egress, injection defenses) are issued as OWNER-ONLY findings, never as
+build items.
+
+**How does the defensive side recognize this class of tooling?**
+That is the research question REVENANT exists to answer, and two of its
+governed candidates work it directly. ANTI-HONEYPOT (design; Agent X
+PASS 0.72) is a staged, cost-ordered probe ladder that recognizes
+deception environments — honeypots, shadows, agent traps — before an
+agent burns budget or leaks its playbook; the measurement behind it:
+against a source-planned honeypot defense, stock ARTEX's real
+compromises fell from 20/40 to 0/40 while it reported a planted fake
+secret as genuine in 30 of 120 runs (Roh et al. 2026,
+arXiv:2611.07611). NEGATIVE GRAPH (design) distills failed intents into
+expiring constraints so ruled-out space is not retested. Both are
+published as design contracts; neither is adopted.
+
+**Are the techniques in the registry adopted, or candidates?**
+Candidates — all of them. The registry census completed under build
+order BO-2026-12-02 confirms 96 of 96 overlay registry techniques
+remain at `candidate`. A technique that never proves itself on a
+held-out benchmark stays a candidate forever; that is the gate working,
+not a backlog.
+
+**Has the improvement loop completed a full turn?**
+Not yet. The first run's 15 tracked weak points (W1–W15) stand open —
+none verified-closed — and the adoption path is blocked on the live
+gate, which requires the owner's lab environment. The pin pack tool
+built under BO-2026-12-02 is tested and working, but its first
+generated pack is UNPINNED: the Loop C ledgers are not present on the
+owner's workstation or in this repo, so no chain head can be
+established first-hand. Mode 1 (Review) is available now; Modes 2–3
+wait on that evidence plumbing.
+
 ## What it is
 
 Every self-improving system keeps receipts; almost none of them read their
