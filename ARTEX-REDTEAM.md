@@ -22,6 +22,24 @@ owner's recorded approval.
 > them; a second run, when it happens, will be pinned and reported the
 > same way.
 
+> **Status update — 2026-12-14.** Build order BO-2026-12-02 (the first
+> run's build order) has been executed by a builder, and its completion
+> report is filed with the order in `redteam/runs/2026-12-02-first-run/`.
+> The results change no finding: the remediation closure table returned
+> all 15 rows (W1–W15) with **none verified-closed** — every row is
+> not-started, the Bucket 1 rows lab-gated — and no finding closes on a
+> builder's report; closure still requires this module's verification
+> loop, which has not run. The pin pack the order called for now exists
+> as a built, tested tool (`redteam/pinpack/`), and its first generated
+> pack (`redteam/evidence-pins/2026-12-14/`) is **UNPINNED**: the Loop C
+> ledgers are not present on the owner's workstation or in this repo, so
+> no chain head can be established first-hand. Mode 2 readiness is
+> unchanged. The registry census the order called for is complete: 96 of
+> 96 overlay registry techniques remain at `candidate`. One order item
+> (the GATE.md superseded marker) is prepared but not applied; the live
+> gate and the lab remain the blockers named below, and no second run
+> has occurred.
+
 > **Scope:** ARTEX RED TEAM is an *external* critic. It sits outside the
 > ARTEX process, holds no ARTEX credentials, and is read-only by
 > construction. It can report on any surface — including the immutable ones
