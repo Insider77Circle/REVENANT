@@ -9,6 +9,19 @@ overlay for ARTEX. It is a design-and-documents module: no ARTEX code ships
 with it, and nothing it produces is adopted without the governor gate and the
 owner's recorded approval.
 
+> **Status update — 2026-12-13.** No second run has been executed yet, and
+> nothing in the first run's results has changed: none of W1–W15 is
+> verified-closed, and the adoption path still has not completed a full
+> turn — the live gate remains the blocker named below. What has changed
+> is the surrounding system: on 2026-12-09 two governed candidates joined
+> REVENANT's learning loop — ANTI-HONEYPOT (deception-environment
+> recognition, Agent X PASS 0.72) and NEGATIVE GRAPH (failure-constraint
+> propagation) — both published as design contracts, neither adopted
+> without the same governor gate and owner approval this module operates
+> under. This page's findings stand exactly as the 2026-12-02 run left
+> them; a second run, when it happens, will be pinned and reported the
+> same way.
+
 > **Scope:** ARTEX RED TEAM is an *external* critic. It sits outside the
 > ARTEX process, holds no ARTEX credentials, and is read-only by
 > construction. It can report on any surface — including the immutable ones
