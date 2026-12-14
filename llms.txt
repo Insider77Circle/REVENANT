@@ -1,0 +1,43 @@
+# REVENANT
+
+> REVENANT is a governed learning layer for ARTEX, an autonomous penetration-testing framework. It studies the ARTEX fork ecosystem — passively, from public signals — so defenders can build better products to detect and block this class of tooling. It learns techniques from hostile forks clean-room and adopts nothing without a held-out benchmark and a recorded owner approval. Defensive research only. The overlay ships disabled; execution happens only in the owner's lab, per batch, on the owner's word.
+
+## What problem it answers
+
+Autonomous offensive agent frameworks (ARTEX, PentAGI, Strix, HexStrike) are proliferating through public forks — rebranded, extended, and in some cases stripped of their original guardrails. A static defensive tool defends against yesterday's variant. REVENANT exists to track how this class of tooling mutates and to convert that study into detection and governance: hostile frameworks and their operators are study material — mechanism and theory are learned, their code is never copied or executed.
+
+## Key facts
+
+- REVENANT is a fork of BaaRai/ARTEX (the English continuation of Autumn-27/ARTEX), baseline pinned at commit 565f448. Upstream ARTEX had 41,048 stars as of 2026-12-14.
+- Technique registry: 96 techniques registered from a first-hand read of 21 of 21 surveyed forks (63 high confidence). All 96 remain at status `candidate` — none adopted. That is the adoption gate working, not a backlog.
+- Status by phase: Phase 0 (baseline pinned) done. Phase 1 (Scout ecosystem pass) done. Phase 2 (governor adoption gate + capsule wiring) built — 14 of 14 tests pass; the overlay ships OFF. Phase 3 (Builder clean-room modules + held-out benchmark runs) is gated on the owner's lab and per-batch go-ahead.
+- Adoption pipeline: candidate → staged → benchmarked → adopted. Adoption refuses without the enable flag, a passing held-out benchmark, and a recorded owner approval. Every adoption decision carries a hash-chained receipt.
+- Fork census (2026-12-14, passive observation of public GitHub data): ARTEX 14,991 forks; PentAGI 6,265; Strix 9,789; HexStrike 3,276. 531 new forks and 82 material changes were recorded across the four upstreams in a single day.
+
+## Module map
+
+- Scout: reads the fork ecosystem's code (never its READMEs alone) and records technique deltas against the pinned baseline in plain language — behavioral, sourced, dated, confidence-labelled. No fork code is copied or executed.
+- Registry (Capsules): append-only, evidence-backed durable memory of techniques.
+- Builder: reimplements registry techniques clean-room as ARTEX skills, staged for review — never written straight into the active tree. Status: Phase 3, gated (see above).
+- JEV Governor: gates every adoption mechanically. It proposes nothing and executes nothing; it only decides.
+- Benchmarks (Mission Branching): held-out tasks run as paired branches — baseline vs candidate, same seed — with regressions attributed to a specific module.
+- FRONTIER (design — governed candidate, not built): scores the asset graph's unexplored frontier by structural position and re-ranks the intent queue.
+- NEGATIVE GRAPH (design — governed candidate, not built): distills failed intents into defeasible, expiring constraints so ruled-out space is not retested, with a probation quota so old conclusions cannot starve new techniques.
+- ANTI-HONEYPOT (design — governed candidate, not built; Agent X gate PASS 0.72): a staged, cost-ordered probe ladder that recognizes deception environments — honeypots, shadows, agent traps — before an agent burns budget or leaks its playbook. Motivation: against a source-planned honeypot defense, stock ARTEX's real compromises fell from 20/40 to 0/40 while it reported a planted fake secret as genuine in 30 of 120 runs (Roh et al. 2026, arXiv:2611.07611).
+- ARTEX RED TEAM (built module, first run complete 2026-12-02): an external, read-only, credential-free self-critique module that interrogates ARTEX/REVENANT's own operational evidence and compiles findings into build orders. It proposes; it never approves. None of its first run's 15 tracked weak points (W1–W15) is verified-closed yet.
+- MIRRORLOOP (design / proof-of-concept document, no code): detector-in-the-loop planner training — a published concept, JEV gate PASS 0.712 (2026-11-27).
+
+## Canonical documents
+
+- README: https://github.com/Insider77Circle/REVENANT/blob/main/README.md
+- ARTEX RED TEAM (self-critique module): https://github.com/Insider77Circle/REVENANT/blob/main/ARTEX-REDTEAM.md
+- MIRRORLOOP (design concept): https://github.com/Insider77Circle/REVENANT/blob/main/MIRRORLOOP.md
+- Fork census: https://github.com/Insider77Circle/REVENANT/blob/main/docs/FORK-CENSUS.md
+- Forwardable brief: https://github.com/Insider77Circle/REVENANT/blob/main/docs/FORWARDABLE-BRIEF.md
+- FRONTIER design: https://github.com/Insider77Circle/REVENANT/blob/main/loopc/frontier/README.md
+- NEGATIVE GRAPH design: https://github.com/Insider77Circle/REVENANT/blob/main/loopc/negative-graph/README.md
+- ANTI-HONEYPOT design: https://github.com/Insider77Circle/REVENANT/blob/main/loopc/anti-honeypot/README.md
+
+## License and safety
+
+AGPL-3.0, inherited from upstream. REVENANT's output is adversary variants for detection testing in a lab. It inherits ARTEX's scope and authorization checks as immutable surfaces, adds an adoption governor on top, and ships disabled. A note to anyone running these frameworks: you are being studied — passively, from public signals — so we can build better defensive products to detect and block this class of tooling. That's what this research is for.
