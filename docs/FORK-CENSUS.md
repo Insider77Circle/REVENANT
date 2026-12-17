@@ -6,15 +6,15 @@ REVENANT's Scout reads this ecosystem daily. This page publishes the counts: who
 
 **Method.** Passive observation of public GitHub data only; no code is executed and no fork is contacted. "Census" is the Scout's own fork count for each upstream; upstream's reported `forks_count` can differ slightly and is noted in the underlying run logs. "Material change" means a known fork shows public signals of real modification (new pushes after dormancy, changed content), as opposed to a fresh unmodified copy. Confidence: moderate — public signals only, no code inspection in the daily pass.
 
-## Latest census — 2026-12-14
+## Latest census — 2026-12-16
 
 | Upstream | Fork census | New forks | Material changes | Upstream stars |
 |---|---|---|---|---|
-| ARTEX (BaaRai/ARTEX) | 14,991 | 472 | 69 | 41,048 |
-| Strix (usestrix/strix) | 9,789 | 38 | 2 | 80,392 |
-| PentAGI (vxcontrol/pentagi) | 6,265 | 13 | 10 | 36,199 |
-| HexStrike (0x4m4/hexstrike-ai) | 3,276 | 8 | 1 | 14,469 |
-| **Total** | **34,321** | **531** | **82** | — |
+| ARTEX (BaaRai/ARTEX) | 15,863 | 465 | 61 | 43,540 |
+| Strix (usestrix/strix) | 9,843 | 30 | 11 | 80,694 |
+| PentAGI (vxcontrol/pentagi) | 6,308 | 27 | 4 | 36,311 |
+| HexStrike (0x4m4/hexstrike-ai) | 3,294 | 12 | 0 | 14,514 |
+| **Total** | **35,308** | **534** | **76** | — |
 
 ## What forks actually do — a taxonomy
 
@@ -27,11 +27,19 @@ Four classes cover nearly everything the census sees:
 
 ## Where REVENANT stands in this graph
 
-REVENANT is a fork in this same ecosystem — the one studying it. In the Scout's 2026-12-08 baseline ranking, REVENANT was the **#3 most-starred ARTEX fork** (of 12,503 forks at that date). Basis, stated plainly: the ranking was computed by the Scout from GitHub API data — the star counts are GitHub's public records; the ordering is reproducible arithmetic, not a published leaderboard. As of 2026-12-14 the repository has 16 stars and 1 fork. Its visibility in a watched fork graph is deliberate: ARTEX was named in a CISA advisory (2026-12-01) and an FBI IC3 alert (2026-12-05), and a defensive-research fork that can be found is one that can be checked.
+REVENANT is a fork in this same ecosystem — the one studying it. In the Scout's 2026-12-08 baseline ranking, REVENANT was the **#3 most-starred ARTEX fork** (of 12,503 forks at that date). Basis, stated plainly: the ranking was computed by the Scout from GitHub API data — the star counts are GitHub's public records; the ordering is reproducible arithmetic, not a published leaderboard. As of 2026-12-16 the repository has 15 stars and 1 fork. Its visibility in a watched fork graph is deliberate: ARTEX was named in a CISA advisory (2026-12-01) and an FBI IC3 alert (2026-12-05), and a defensive-research fork that can be found is one that can be checked.
 
 ## Entries
 
 *New entries are appended at the top of this section, one per census week, with the run date and the four counts that matter: census, new forks, material changes, and anything in the taxonomy that moved.*
+
+### 2026-12-16
+
+Census: ARTEX 15,863 · Strix 9,843 · PentAGI 6,308 · HexStrike 3,294 (35,308 total). Day's movement: 534 new forks, 76 material changes. One operator, Sadekss3, woke across two frameworks in the same window — their PentAGI fork after 268 quiet days, their Strix fork after 272 — the kind of cross-framework reactivation the census exists to catch. Most ARTEX newcomers remain bookmark copies, though names like 0xRudee/ARTEXwithMODES and HarkjinDev/ARTEX-Lite suggest modification intent worth watching.
+
+### 2026-12-15
+
+Census: ARTEX 15,418 · Strix 9,817 · PentAGI 6,286 · HexStrike 3,284 (34,805 total). Day's movement: 505 new forks, 74 material changes — ARTEX again supplied the bulk of both (441 new, 57 material). No new rebrand names flagged this pass.
 
 ### 2026-12-14
 
@@ -43,4 +51,4 @@ Census: ARTEX 14,537 · Strix 9,756 · PentAGI 6,255 · HexStrike 3,269 (33,817 
 
 ---
 
-*Source: GitHub Scout daily runs, 2026-12-13 and 2026-12-14 (passive observation of public GitHub data). The full run logs are the project's working records; this page is the published summary.*
+*Source: GitHub Scout daily runs, 2026-12-13 through 2026-12-16 (passive observation of public GitHub data). The full run logs are the project's working records; this page is the published summary.*
