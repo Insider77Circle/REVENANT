@@ -1,20 +1,43 @@
+# REVENANT
+
+**REVENANT is a governed learning layer for ARTEX, the autonomous penetration-testing framework, built for defensive security research: it studies the ARTEX fork ecosystem — including forks that stripped the original's guardrails — and adopts only the techniques that held-out benchmarks prove, under a mechanical governor and recorded owner approval, so defenders can build detection, governance, and countermeasures against this class of tooling.**
+
+*It reads the dead forks. It rebuilds what they knew.*
+
 > ## ⚠️ DISCLAIMER — DEFENSIVE RESEARCH ONLY
 > **Everything in this repository is for defensive research purposes only.** REVENANT studies offensive AI tooling and the ARTEX fork ecosystem in order to build detection, governance, and countermeasures. Nothing here is intended for unauthorized use against any system the operator does not own or have explicit permission to test. The overlay ships disabled; execution happens only in the owner's lab, per batch, on the owner's word.
 > **A note to anyone running these frameworks:** you are being studied — passively, from public signals — so we can build better defensive products to detect and block this class of tooling. That's what this research is for.
 
 ---
 
-# REVENANT
+## What it does
 
-### The learning layer for ARTEX
+- **Learns from the fork ecosystem, clean-room.** A Scout reads the ARTEX forks — the code, not the READMEs — and records what they do in plain language, as technique deltas against the pinned baseline. No fork code is copied or executed. Ever.
+- **Keeps a durable technique registry.** The registry currently holds 96 techniques, each behavioral, sourced, dated, and confidence-labeled — and all 96 are still candidates, because nothing is adopted without proof.
+- **Gates every adoption.** A technique enters the active tool only after a held-out benchmark proves it and a recorded owner approval is given, enforced in code by the JEV governor, with a hash-chained receipt for every adoption.
+- **Ships off.** The overlay is disabled by default. Phases 1–2 are built; Phase 3 is gated on the owner's lab and per-batch go-ahead. Nothing in this repository runs against anything.
+- **Carries governed policy modules as design candidates.** FRONTIER (frontier scoring of the asset graph), NEGATIVE GRAPH (expiring constraints distilled from failed intents), and ANTI-HONEYPOT (deception-environment recognition) are design-status candidates that run through the same adoption gate as every technique.
+- **Produces adversary variants for detection testing.** The variants REVENANT produces exist to be faced by defensive systems in a lab, so detection coverage is measured against a current adversary, not a museum piece.
 
-*It reads the dead forks. It rebuilds what they knew.*
+## Quickstart — how to read this repo
+
+REVENANT is a research and governance overlay, not a standalone tool: there is no install or run command for REVENANT itself. For ARTEX itself — install, configuration, usage — see the upstream repository and the documentation in [`docs/`](docs/) (see **Upstream**, below). To read this repo:
+
+1. **Status — honest, by phase** (below) — what is built, what is design, and what is gated.
+2. **How it works** (below) — the Scout → Registry → Builder → JEV Governor pipeline.
+3. **[`RSI.md`](RSI.md)** — the upstream contract REVENANT implements: the harness-level self-improvement loop, **Loop C**, which ARTEX defines by contract but has not built.
+4. **[`loopc/frontier/`](loopc/frontier/README.md)**, **[`loopc/negative-graph/`](loopc/negative-graph/README.md)**, **[`loopc/anti-honeypot/`](loopc/anti-honeypot/README.md)** — the three design-status policy modules.
+5. **[`docs/`](docs/)** — documentation.
+
+Execution happens only in the owner's lab, per batch, on the owner's word.
+
+## How it compares
+
+**REVENANT vs. raw ARTEX.** Stock ARTEX is static — run 100 is no smarter than run 1 — it dispatches by planner intuition rather than measured value, and it is amnesiac: failures are recorded but never generalized, so ruled-out space gets retested forever. REVENANT is the MACR (MUSE Adaptive Cognitive Runtime) overlay that implements Loop C under ARTEX's own RSI contract, and adds the one thing the contract never contemplated: learning from *outside* its own tasks, from the whole fork ecosystem — so capability compounds across runs while the adoption rules stay fixed.
+
+**REVENANT vs. ungoverned ecosystem learning.** The obvious way to make a security tool learn from its ecosystem is also the dangerous way: copy the forks' code. That is how a tool absorbs stripped guardrails, someone else's backdoor, and license poison — silently, at machine speed. REVENANT is the other way: it learns the *technique*, never the code — reimplemented clean-room from a plain-language description, adopted only through a held-out benchmark and a recorded owner approval. The result is a security tool whose capability compounds while its trust surface doesn't: it can learn from a hostile ecosystem without becoming it.
 
 ![REVENANT terminal demo](docs/revenant/demo.gif)
-
-ARTEX is a formidable autonomous penetration-testing framework — and a frozen one. Every deployment runs the same snapshot while the ecosystem around it mutates: the original Autumn-27 repo was deleted in October 2026, and within weeks more than twenty forks appeared — hardened, rebranded, stripped of guardrails, extended. A static build defends against yesterday's variant.
-
-**REVENANT makes ARTEX learn.** It is a MACR (MUSE Adaptive Cognitive Runtime) overlay that implements the harness-level self-improvement loop — **Loop C** — specified in ARTEX's own [`RSI.md`](RSI.md), which the upstream project defines by contract but has not built. REVENANT adds the one thing the contract never contemplated: learning from *outside* its own tasks, from the whole fork ecosystem.
 
 > Introduced to the upstream maintainer here: [BaaRai/ARTEX#486](https://github.com/BaaRai/ARTEX/issues/486)
 
