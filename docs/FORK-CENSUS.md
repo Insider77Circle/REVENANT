@@ -6,15 +6,15 @@ REVENANT's Scout reads this ecosystem daily. This page publishes the counts: who
 
 **Method.** Passive observation of public GitHub data only; no code is executed and no fork is contacted. "Census" is the Scout's own fork count for each upstream; upstream's reported `forks_count` can differ slightly and is noted in the underlying run logs. "Material change" means a known fork shows public signals of real modification (new pushes after dormancy, changed content), as opposed to a fresh unmodified copy. Confidence: moderate — public signals only, no code inspection in the daily pass.
 
-## Latest census — 2026-12-16
+## Latest census — 2026-12-21
 
 | Upstream | Fork census | New forks | Material changes | Upstream stars |
 |---|---|---|---|---|
-| ARTEX (BaaRai/ARTEX) | 15,863 | 465 | 61 | 43,540 |
-| Strix (usestrix/strix) | 9,843 | 30 | 11 | 80,694 |
-| PentAGI (vxcontrol/pentagi) | 6,308 | 27 | 4 | 36,311 |
-| HexStrike (0x4m4/hexstrike-ai) | 3,294 | 12 | 0 | 14,514 |
-| **Total** | **35,308** | **534** | **76** | — |
+| ARTEX (BaaRai/ARTEX) | 17,646 | 425 | 55 | 48,319 |
+| Strix (usestrix/strix) | 9,986 | 39 | 14 | 81,458 |
+| PentAGI (vxcontrol/pentagi) | 6,378 | 17 | 2 | 36,640 |
+| HexStrike (0x4m4/hexstrike-ai) | 3,559 | 37 | 2 | 16,233 |
+| **Total** | **37,569** | **518** | **73** | — |
 
 ## What forks actually do — a taxonomy
 
@@ -27,11 +27,31 @@ Four classes cover nearly everything the census sees:
 
 ## Where REVENANT stands in this graph
 
-REVENANT is a fork in this same ecosystem — the one studying it. In the Scout's 2026-12-08 baseline ranking, REVENANT was the **#3 most-starred ARTEX fork** (of 12,503 forks at that date). Basis, stated plainly: the ranking was computed by the Scout from GitHub API data — the star counts are GitHub's public records; the ordering is reproducible arithmetic, not a published leaderboard. As of 2026-12-16 the repository has 15 stars and 1 fork. Its visibility in a watched fork graph is deliberate: ARTEX was named in a CISA advisory (2026-12-01) and an FBI IC3 alert (2026-12-05), and a defensive-research fork that can be found is one that can be checked.
+REVENANT is a fork in this same ecosystem — the one studying it. In the Scout's 2026-12-08 baseline ranking, REVENANT was the **#3 most-starred ARTEX fork** (of 12,503 forks at that date). Basis, stated plainly: the ranking was computed by the Scout from GitHub API data — the star counts are GitHub's public records; the ordering is reproducible arithmetic, not a published leaderboard. As of 2026-12-21 the repository has 17 stars and 1 fork. Its visibility in a watched fork graph is deliberate: ARTEX was named in a CISA advisory (2026-12-01) and an FBI IC3 alert (2026-12-05), and a defensive-research fork that can be found is one that can be checked.
 
 ## Entries
 
 *New entries are appended at the top of this section, one per census week, with the run date and the four counts that matter: census, new forks, material changes, and anything in the taxonomy that moved.*
+
+### 2026-12-21
+
+Census: ARTEX 17,646 · Strix 9,986 · PentAGI 6,378 · HexStrike 3,559 (37,569 total). Day's movement: 518 new forks, 73 material changes — ARTEX supplied the bulk of both (425 new, 55 material). Two cross-framework reactivations: dejonck's PentAGI and Strix forks both woke after 219 quiet days, two minutes apart; motherhack3r's Strix fork woke after 276 quiet days — the longest sleeper of the pass — with their ARTEX fork also returning after 23. Same signature as the Sadekss3 wake on 2026-12-16: one operator, several frameworks, same window.
+
+### 2026-12-20
+
+Census: ARTEX 17,240 · Strix 9,953 · PentAGI 6,363 · HexStrike 3,524 (37,080 total). Day's movement: 377 new forks, 56 material changes. Long-dormancy wakes: Virtual0ps/hexstrike-ai returned after 408 quiet days and HK035/strix after 218 — the HexStrike graph's oldest sleeper so far.
+
+### 2026-12-19
+
+Census: ARTEX 16,968 · Strix 9,927 · PentAGI 6,354 · HexStrike 3,476 (36,725 total). Day's movement: 429 new forks, 42 material changes. Notable wake: nonameuserosint-hue/pentagi after 131 quiet days.
+
+### 2026-12-18
+
+Census: ARTEX 16,673 · Strix 9,906 · PentAGI 6,343 · HexStrike 3,407 (36,329 total). Day's movement: 494 new forks, 59 material changes. HexStrike's new-fork count jumped (106 of the day's 494) while its material changes stayed at 2 — copies, not work.
+
+### 2026-12-17
+
+Census: ARTEX 16,340 · Strix 9,884 · PentAGI 6,324 · HexStrike 3,302 (35,850 total). Day's movement: 569 new forks, 85 material changes — the highest material count of the week, again ARTEX-led (497 new, 62 material).
 
 ### 2026-12-16
 
@@ -51,4 +71,4 @@ Census: ARTEX 14,537 · Strix 9,756 · PentAGI 6,255 · HexStrike 3,269 (33,817 
 
 ---
 
-*Source: GitHub Scout daily runs, 2026-12-13 through 2026-12-16 (passive observation of public GitHub data). The full run logs are the project's working records; this page is the published summary.*
+*Source: GitHub Scout daily runs, 2026-12-13 through 2026-12-21 (passive observation of public GitHub data). The full run logs are the project's working records; this page is the published summary.*
