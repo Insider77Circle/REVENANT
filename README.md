@@ -10,6 +10,8 @@
 
 **Related research:** [*Talking Traps*](https://github.com/Insider77Circle/decoy-mirror) — a companion paper on the other side of this ecosystem: what happens when autonomous offensive agents meet deception environments, and how that contact can be turned into a defensive sensor.
 
+**Companion tool:** *WINDTUNNEL* — a mock console and scenario player for rehearsing ideas against this ecosystem's observable surface before any code is written: https://github.com/Insider77Circle/windtunnel
+
 ---
 
 ## What it does
