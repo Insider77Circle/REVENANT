@@ -6,15 +6,15 @@ REVENANT's Scout reads this ecosystem daily. This page publishes the counts: who
 
 **Method.** Passive observation of public GitHub data only; no code is executed and no fork is contacted. "Census" is the Scout's own fork count for each upstream; upstream's reported `forks_count` can differ slightly and is noted in the underlying run logs. "Material change" means a known fork shows public signals of real modification (new pushes after dormancy, changed content), as opposed to a fresh unmodified copy. Confidence: moderate — public signals only, no code inspection in the daily pass.
 
-## Latest census — 2026-12-21
+## Latest census — 2026-12-22
 
 | Upstream | Fork census | New forks | Material changes | Upstream stars |
 |---|---|---|---|---|
-| ARTEX (BaaRai/ARTEX) | 17,646 | 425 | 55 | 48,319 |
-| Strix (usestrix/strix) | 9,986 | 39 | 14 | 81,458 |
-| PentAGI (vxcontrol/pentagi) | 6,378 | 17 | 2 | 36,640 |
-| HexStrike (0x4m4/hexstrike-ai) | 3,559 | 37 | 2 | 16,233 |
-| **Total** | **37,569** | **518** | **73** | — |
+| ARTEX (BaaRai/ARTEX) | 18,001 | 378 | 55 | 49,373 |
+| Strix (usestrix/strix) | 10,015 | 36 | 19 | 81,655 |
+| PentAGI (vxcontrol/pentagi) | 6,393 | 17 | 5 | 36,724 |
+| HexStrike (0x4m4/hexstrike-ai) | 3,580 | 26 | 2 | 16,344 |
+| **Total** | **37,989** | **457** | **81** | — |
 
 ## What forks actually do — a taxonomy
 
@@ -27,11 +27,15 @@ Four classes cover nearly everything the census sees:
 
 ## Where REVENANT stands in this graph
 
-REVENANT is a fork in this same ecosystem — the one studying it. In the Scout's 2026-12-08 baseline ranking, REVENANT was the **#3 most-starred ARTEX fork** (of 12,503 forks at that date). Basis, stated plainly: the ranking was computed by the Scout from GitHub API data — the star counts are GitHub's public records; the ordering is reproducible arithmetic, not a published leaderboard. As of 2026-12-21 the repository has 17 stars and 1 fork. Its visibility in a watched fork graph is deliberate: ARTEX was named in a CISA advisory (2026-12-01) and an FBI IC3 alert (2026-12-05), and a defensive-research fork that can be found is one that can be checked.
+REVENANT is a fork in this same ecosystem — the one studying it. In the Scout's 2026-12-08 baseline ranking, REVENANT was the **#3 most-starred ARTEX fork** (of 12,503 forks at that date). Basis, stated plainly: the ranking was computed by the Scout from GitHub API data — the star counts are GitHub's public records; the ordering is reproducible arithmetic, not a published leaderboard. As of 2026-12-22 the repository has 17 stars and 1 fork. Its visibility in a watched fork graph is deliberate: ARTEX was named in a CISA advisory (2026-12-01) and an FBI IC3 alert (2026-12-05), and a defensive-research fork that can be found is one that can be checked.
 
 ## Entries
 
 *New entries are appended at the top of this section, one per census week, with the run date and the four counts that matter: census, new forks, material changes, and anything in the taxonomy that moved.*
+
+### 2026-12-22
+
+Census: ARTEX 18,001 · Strix 10,015 · PentAGI 6,393 · HexStrike 3,580 (37,989 total). Day's movement: 457 new forks, 81 material changes. Strix crossed 10,000 in the census. Two cross-framework signatures: Gar07 touched all four frameworks in the same window — new PentAGI and HexStrike forks, plus ARTEX and Strix forks waking after 13 and 21 quiet days; and bimapopo345 woke across three — PentAGI after 137 quiet days, HexStrike after 211, with a fresh Strix fork pushed the same pass. Longest sleepers of the day: AshurZZ-51/strix and formixcode/strix-formix, both after 174 quiet days.
 
 ### 2026-12-21
 
