@@ -23,6 +23,27 @@
 - **Carries governed policy modules as design candidates.** FRONTIER (frontier scoring of the asset graph), NEGATIVE GRAPH (expiring constraints distilled from failed intents), and ANTI-HONEYPOT (deception-environment recognition) are design-status candidates that run through the same adoption gate as every technique.
 - **Produces adversary variants for detection testing.** The variants REVENANT produces exist to be faced by defensive systems in a lab, so detection coverage is measured against a current adversary, not a museum piece.
 
+## Where REVENANT sits
+
+REVENANT is not another autonomous pentesting framework. It is a defensive
+research layer that studies them — ARTEX first — so defenders can build
+detection, governance, and countermeasures against this class of tooling.
+
+| | ARTEX | PentAGI | Strix | Decepticon | REVENANT |
+|---|---|---|---|---|---|
+| What it is | Autonomous penetration-testing framework | Multi-agent pentesting system | AI pentesting agent | Autonomous red-team framework (16 specialist agents) | Governed learning layer over the ARTEX fork ecosystem |
+| Posture | Offensive | Offensive | Offensive | Offensive | Defensive research only |
+| Execution | Runs against targets | Runs in a Docker sandbox | Runs against targets | Runs in a Kali sandbox under an operator-confirmed plan / RoE | Nothing executes; overlay ships disabled, lab-only per batch on the owner's word |
+| Human gate | Operator-configured | Operator-configured | Operator-configured | Operator-confirmed `plan/roe.json` | Mechanical governor (JEV) + recorded owner approval + hash-chained receipt per adoption |
+| What it produces | Findings / exploitation results | Findings / reports | Findings / reports | Findings / reports | A technique registry (96 candidates, 0 adopted without proof) and adversary variants for detection testing |
+
+Framework rows describe the public projects as their own docs present them;
+REVENANT's row is this repo. Corrections welcome via issue.
+
+**Companion consoles (simulations, nothing executes):**
+[WINDTUNNEL](https://github.com/Insider77Circle/windtunnel) — mock ARTEX console ·
+[DECEPTICON TWIN](https://github.com/Insider77Circle/decepticon-twin) — mock Decepticon console
+
 ## Quickstart — how to read this repo
 
 REVENANT is a research and governance overlay, not a standalone tool: there is no install or run command for REVENANT itself. For ARTEX itself — install, configuration, usage — see the upstream repository and the documentation in [`docs/`](docs/) (see **Upstream**, below). To read this repo:
