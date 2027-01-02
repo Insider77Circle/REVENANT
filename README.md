@@ -42,7 +42,7 @@ REVENANT's row is this repo. Corrections welcome via issue.
 
 **Companion consoles (simulations, nothing executes):**
 [WINDTUNNEL](https://github.com/Insider77Circle/windtunnel) — mock ARTEX console ·
-[DECEPTICON TWIN](https://github.com/Insider77Circle/decepticon-twin) — mock Decepticon console
+[TWINDECK](https://github.com/Insider77Circle/twindeck) — mock operator console, inspired by Decepticon; independent project, not affiliated with or endorsed by Bitter Security
 
 ## Quickstart — how to read this repo
 
