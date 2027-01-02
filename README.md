@@ -29,7 +29,7 @@ REVENANT is not another autonomous pentesting framework. It is a defensive
 research layer that studies them — ARTEX first — so defenders can build
 detection, governance, and countermeasures against this class of tooling.
 
-| | ARTEX | PentAGI | Strix | Decepticon | REVENANT |
+| | ARTEX | PentAGI | Strix | autonomous red-team frameworks | REVENANT |
 |---|---|---|---|---|---|
 | What it is | Autonomous penetration-testing framework | Multi-agent pentesting system | AI pentesting agent | Autonomous red-team framework (16 specialist agents) | Governed learning layer over the ARTEX fork ecosystem |
 | Posture | Offensive | Offensive | Offensive | Offensive | Defensive research only |
@@ -42,7 +42,7 @@ REVENANT's row is this repo. Corrections welcome via issue.
 
 **Companion consoles (simulations, nothing executes):**
 [WINDTUNNEL](https://github.com/Insider77Circle/windtunnel) — mock ARTEX console ·
-[TWINDECK](https://github.com/Insider77Circle/twindeck) — mock operator console, inspired by Decepticon; independent project, not affiliated with or endorsed by Bitter Security
+[TWINDECK](https://github.
 
 ## Quickstart — how to read this repo
 
