@@ -29,7 +29,7 @@ REVENANT is not another autonomous pentesting framework. It is a defensive
 research layer that studies them — ARTEX first — so defenders can build
 detection, governance, and countermeasures against this class of tooling.
 
-| | ARTEX | PentAGI | Strix | autonomous red-team frameworks | REVENANT |
+| | ARTEX | PentAGI | Strix | Other frameworks | REVENANT |
 |---|---|---|---|---|---|
 | What it is | Autonomous penetration-testing framework | Multi-agent pentesting system | AI pentesting agent | Autonomous red-team framework (16 specialist agents) | Governed learning layer over the ARTEX fork ecosystem |
 | Posture | Offensive | Offensive | Offensive | Offensive | Defensive research only |
